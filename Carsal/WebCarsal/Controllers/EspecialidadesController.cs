@@ -17,6 +17,12 @@ namespace WebCarsal.Controllers
             _context = context;
         }
 
+        // Verificar si la solicitud viene de AJAX
+        private bool EsSolicitudAjax()
+        {
+            return Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+        }
+
         // GET: ESPECIALIDADES
         public async Task<IActionResult> Index(string buscar)
         {
@@ -54,13 +60,13 @@ namespace WebCarsal.Controllers
             if (especialidad == null)
                 return NotFound();
 
-            return View(especialidad);
+            return PartialView("Details", especialidad);
         }
 
         // GET: ESPECIALIDADES/CREATE
         public IActionResult Create()
         {
-            return View(new EspecialidadFormViewModel());
+            return PartialView("Create", new EspecialidadFormViewModel());
         }
 
         // POST: ESPECIALIDADES/CREATE
@@ -84,7 +90,9 @@ namespace WebCarsal.Controllers
             }
 
             if (!ModelState.IsValid)
-                return View(modelo);
+            {
+                return PartialView("Create", modelo);
+            }
 
             var especialidad = new Especialidad
             {
@@ -96,6 +104,15 @@ namespace WebCarsal.Controllers
 
             _context.Especialidad.Add(especialidad);
             await _context.SaveChangesAsync();
+
+            if (EsSolicitudAjax())
+            {
+                return Json(new
+                {
+                    success = true,
+                    message = "Especialidad registrada correctamente."
+                });
+            }
 
             TempData["Mensaje"] = "Especialidad registrada correctamente.";
 
@@ -119,13 +136,17 @@ namespace WebCarsal.Controllers
                 Descripcion = especialidad.Descripcion
             };
 
-            return View(modelo);
+            ViewBag.IdEspecialidad = especialidad.Id;
+
+            return PartialView("Edit", modelo);
         }
 
         // POST: ESPECIALIDADES/EDIT/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, EspecialidadFormViewModel modelo)
+        public async Task<IActionResult> Edit(
+            int id,
+            EspecialidadFormViewModel modelo)
         {
             var especialidad = await _context.Especialidad.FindAsync(id);
 
@@ -148,13 +169,26 @@ namespace WebCarsal.Controllers
             }
 
             if (!ModelState.IsValid)
-                return View(modelo);
+            {
+                ViewBag.IdEspecialidad = id;
+
+                return PartialView("Edit", modelo);
+            }
 
             especialidad.Nombre = modelo.Nombre;
             especialidad.Descripcion = modelo.Descripcion;
             especialidad.FechaModificacion = DateTime.Now;
 
             await _context.SaveChangesAsync();
+
+            if (EsSolicitudAjax())
+            {
+                return Json(new
+                {
+                    success = true,
+                    message = "Especialidad modificada correctamente."
+                });
+            }
 
             TempData["Mensaje"] = "Especialidad modificada correctamente.";
 
@@ -174,7 +208,7 @@ namespace WebCarsal.Controllers
             if (especialidad == null)
                 return NotFound();
 
-            return View(especialidad);
+            return PartialView("Delete", especialidad);
         }
 
         // POST: ESPECIALIDADES/DELETE/5
@@ -193,8 +227,21 @@ namespace WebCarsal.Controllers
 
             if (tieneDoctoresActivos)
             {
-                TempData["Error"] =
+                string mensaje =
                     "No se puede desactivar esta especialidad porque tiene doctores activos asociados.";
+
+                if (EsSolicitudAjax())
+                {
+                    Response.StatusCode = 400;
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = mensaje
+                    });
+                }
+
+                TempData["Error"] = mensaje;
 
                 return RedirectToAction(nameof(Index));
             }
@@ -203,6 +250,15 @@ namespace WebCarsal.Controllers
             especialidad.FechaModificacion = DateTime.Now;
 
             await _context.SaveChangesAsync();
+
+            if (EsSolicitudAjax())
+            {
+                return Json(new
+                {
+                    success = true,
+                    message = "Especialidad desactivada correctamente."
+                });
+            }
 
             TempData["Mensaje"] = "Especialidad desactivada correctamente.";
 

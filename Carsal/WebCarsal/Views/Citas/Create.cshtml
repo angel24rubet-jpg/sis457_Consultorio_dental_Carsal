@@ -1,133 +1,276 @@
 @model WebCarsal.Models.CitaFormViewModel
 
 @{
-    ViewData["Title"] = "Nueva cita";
+    var pacienteSeleccionado = ViewBag.PacienteSeleccionado;
 }
 
-<div class="container-fluid">
-    <div class="mb-4">
-        <h2><i class="bi bi-calendar-plus"></i> Registrar cita</h2>
-        <p class="text-muted">Complete los datos para programar una nueva cita.</p>
+<style>
+    .cita-formulario {
+        color: #263F42;
+    }
+
+        .cita-formulario .form-label {
+            color: #164B50;
+            font-weight: 600;
+        }
+
+        .cita-formulario .form-control,
+        .cita-formulario .form-select {
+            border: 1px solid #D6E3E2;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+            .cita-formulario .form-control:focus,
+            .cita-formulario .form-select:focus {
+                border-color: #20B8B0;
+                box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.15);
+            }
+
+    /* BOTON GUARDAR CITA */
+    .btn-guardar {
+        background-color: #176B68 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #176B68 !important;
+        border-radius: 8px !important;
+        padding: 10px 22px !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+        box-shadow: none !important;
+    }
+
+        .btn-guardar:hover {
+            background-color: #123C46 !important;
+            border-color: #123C46 !important;
+            color: #FFFFFF !important;
+        }
+
+        .btn-guardar:focus,
+        .btn-guardar:active {
+            background-color: #164B50 !important;
+            border-color: #164B50 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.20) !important;
+        }
+
+    .buscador-paciente {
+        position: relative;
+    }
+
+    .resultados-pacientes {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1060;
+        background: #FFFFFF;
+        border: 1px solid #D6E3E2;
+        border-radius: 8px;
+        margin-top: 4px;
+        max-height: 220px;
+        overflow-y: auto;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+        display: none;
+    }
+
+    .resultado-paciente {
+        width: 100%;
+        text-align: left;
+        padding: 10px 13px;
+        border: none;
+        border-bottom: 1px solid #E5EEEE;
+        background: #FFFFFF;
+        color: #263F42;
+    }
+
+        .resultado-paciente:hover {
+            background-color: #D9F3F0;
+        }
+
+        .resultado-paciente:last-child {
+            border-bottom: none;
+        }
+
+    .paciente-seleccionado {
+        background-color: #D9F3F0;
+        border: 1px solid #B8E2DC;
+        border-radius: 8px;
+        padding: 9px 12px;
+        color: #164B50;
+        display: none;
+    }
+
+    .mensaje-buscador {
+        padding: 12px;
+        color: #527477;
+        font-size: 13px;
+    }
+</style>
+
+<div class="modal-header" style="background-color: #D9F3F0; border-bottom: 1px solid #C5E5E1;">
+    <div>
+        <h5 class="modal-title fw-bold" style="color: #164B50;">
+            <i class="bi bi-calendar-plus me-2" style="color: #176B68;"></i>
+            Registrar cita
+        </h5>
+
+        <small style="color: #527477;">
+            Complete los datos para programar una nueva cita.
+        </small>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="IdPaciente" class="form-label"></label>
-                        <select asp-for="IdPaciente" asp-items="ViewBag.Pacientes" class="form-select">
-                            <option value="">Seleccione un paciente</option>
-                        </select>
-                        <span asp-validation-for="IdPaciente" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="IdEspecialidad" class="form-label"></label>
-                        <select asp-for="IdEspecialidad" asp-items="ViewBag.Especialidades"
-                                class="form-select" id="especialidad">
-                            <option value="">Seleccione una especialidad</option>
-                        </select>
-                        <span asp-validation-for="IdEspecialidad" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="IdDoctor" class="form-label"></label>
-                        <select asp-for="IdDoctor" asp-items="ViewBag.Doctores"
-                                class="form-select" id="doctor">
-                            <option value="">Seleccione un doctor</option>
-                        </select>
-                        <span asp-validation-for="IdDoctor" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="Fecha" class="form-label"></label>
-                        <input asp-for="Fecha" type="date" class="form-control" id="fecha"
-                               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
-                        <span asp-validation-for="Fecha" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="Hora" class="form-label"></label>
-                        <select asp-for="Hora" class="form-select" id="hora">
-                            <option value="">Seleccione primero doctor y fecha</option>
-                        </select>
-                        <span asp-validation-for="Hora" class="text-danger"></span>
-                    </div>
-                </div>
-
-                <div class="d-flex gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Guardar cita
-                    </button>
-                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-                </div>
-            </form>
-        </div>
-    </div>
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Cerrar">
+    </button>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+<form asp-action="Create"
+      asp-controller="Citas"
+      method="post"
+      id="formCita">
 
-    <script>
-        const especialidad = document.getElementById("especialidad");
-        const doctor = document.getElementById("doctor");
-        const fecha = document.getElementById("fecha");
-        const hora = document.getElementById("hora");
+    @Html.AntiForgeryToken()
 
-        async function cargarDoctores() {
-            doctor.innerHTML = '<option value="">Seleccione un doctor</option>';
-            hora.innerHTML = '<option value="">Seleccione doctor y fecha</option>';
+    <div class="modal-body cita-formulario" style="background-color: #FFFFFF;">
 
-            if (!especialidad.value) return;
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger small mb-3">
+        </div>
 
-            const respuesta = await fetch(
-                '@Url.Action("ObtenerDoctores", "Citas")?idEspecialidad=' + especialidad.value
-            );
+        <div class="p-3 rounded-3" style="background-color: #F3F6F7;">
 
-            const datos = await respuesta.json();
+            <h6 class="fw-bold mb-3" style="color: #176B68;">
+                <i class="bi bi-person-lines-fill me-2"></i>
+                Información de la cita
+            </h6>
 
-            datos.forEach(d => {
-                doctor.add(new Option(d.nombre, d.id));
-            });
+            <div class="row g-3">
 
-            if (datos.length === 1) {
-                doctor.value = datos[0].id;
-                await cargarHorarios();
-            }
-        }
+                <!-- BUSCADOR DE PACIENTES -->
+                <div class="col-md-6">
+                    <label class="form-label" for="buscadorPaciente">
+                        Paciente
+                    </label>
 
-        async function cargarHorarios() {
-            hora.innerHTML = '<option value="">Cargando horarios...</option>';
+                    <div class="buscador-paciente">
 
-            if (!doctor.value || !fecha.value) {
-                hora.innerHTML = '<option value="">Seleccione doctor y fecha</option>';
-                return;
-            }
+                        <input asp-for="IdPaciente"
+                               type="hidden"
+                               id="IdPaciente" />
 
-            const respuesta = await fetch(
-                '@Url.Action("ObtenerHorarios", "Citas")?idDoctor=' +
-                doctor.value + '&fecha=' + fecha.value
-            );
+                        <input type="text"
+                               id="buscadorPaciente"
+                               class="form-control"
+                               placeholder="Buscar por nombre, apellido o CI..."
+                               autocomplete="off" />
 
-            const datos = await respuesta.json();
+                        <div id="resultadosPacientes"
+                             class="resultados-pacientes">
+                        </div>
 
-            hora.innerHTML = '<option value="">Seleccione una hora</option>';
+                    </div>
 
-            datos.forEach(h => hora.add(new Option(h, h)));
+                    <div id="pacienteSeleccionado"
+                         class="paciente-seleccionado mt-2"
+                         style="@(pacienteSeleccionado != null ? "display:block;" : "display:none;")">
 
-            if (datos.length === 0) {
-                hora.innerHTML = '<option value="">No hay horarios disponibles</option>';
-            }
-        }
+                        <i class="bi bi-person-check-fill me-1"></i>
 
-        especialidad.addEventListener("change", cargarDoctores);
-        doctor.addEventListener("change", cargarHorarios);
-        fecha.addEventListener("change", cargarHorarios);
-    </script>
-}
+                        <span id="nombrePacienteSeleccionado">
+                            @(pacienteSeleccionado != null ? pacienteSeleccionado.nombre : "")
+                        </span>
+
+                        <button type="button"
+                                class="btn btn-sm text-danger float-end p-0"
+                                onclick="limpiarPacienteCita()"
+                                title="Cambiar paciente">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="IdPaciente"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <!-- ESPECIALIDAD -->
+                <div class="col-md-6">
+                    <label asp-for="IdEspecialidad" class="form-label"></label>
+
+                    <select asp-for="IdEspecialidad"
+                            asp-items="ViewBag.Especialidades"
+                            class="form-select">
+                        <option value="">Seleccione una especialidad</option>
+                    </select>
+
+                    <span asp-validation-for="IdEspecialidad"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <!-- DOCTOR -->
+                <div class="col-md-6">
+                    <label asp-for="IdDoctor" class="form-label"></label>
+
+                    <select asp-for="IdDoctor"
+                            asp-items="ViewBag.Doctores"
+                            class="form-select">
+                        <option value="">Seleccione un doctor</option>
+                    </select>
+
+                    <span asp-validation-for="IdDoctor"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <!-- FECHA -->
+                <div class="col-md-6">
+                    <label asp-for="Fecha" class="form-label"></label>
+
+                    <input asp-for="Fecha"
+                           type="date"
+                           class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                    <span asp-validation-for="Fecha"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <!-- HORA -->
+                <div class="col-md-6">
+                    <label asp-for="Hora" class="form-label"></label>
+
+                    <select asp-for="Hora" class="form-select">
+                        <option value="">Seleccione primero doctor y fecha</option>
+                    </select>
+
+                    <span asp-validation-for="Hora"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTONES DEL FORMULARIO -->
+    <div class="modal-footer"
+         style="background-color: #FFFFFF; border-top: 1px solid #E5EEEE;">
+
+        <button type="button"
+                class="btn btn-light border rounded-3 px-4"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn btn-guardar">
+            <i class="bi bi-calendar-check me-2"></i>
+            Guardar cita
+        </button>
+
+    </div>
+
+</form>

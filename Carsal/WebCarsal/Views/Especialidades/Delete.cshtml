@@ -1,86 +1,100 @@
 @model WebCarsal.Models.Especialidad
 
-@{
-    ViewData["Title"] = "Desactivar especialidad";
-}
+<div class="modal-header" style="background-color: #D9F3F0; border-bottom: 1px solid #C5E5E1;">
+    <div>
+        <h5 class="modal-title fw-bold" style="color: #164B50;">
+            Desactivar especialidad
+        </h5>
+        <small style="color: #527477;">
+            Confirma la desactivación del registro
+        </small>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>
 
-<div class="container-fluid">
+<div class="modal-body" style="background-color: #FFFFFF;">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="alert alert-warning d-flex align-items-start rounded-3">
+        <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
         <div>
-            <h2 class="fw-bold mb-1">Desactivar especialidad</h2>
-            <p class="text-muted mb-0">
-                Revise la información antes de confirmar la desactivación.
-            </p>
-        </div>
-
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Volver
-        </a>
-    </div>
-
-    <div class="card border-0 shadow-sm">
-
-        <div class="card-body p-4">
-
-            <div class="alert alert-warning">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                ¿Está seguro de que desea desactivar esta especialidad?
-                El registro no será eliminado de la base de datos.
+            <strong>¿Está seguro de que desea desactivar esta especialidad?</strong>
+            <div class="small mt-1">
+                El registro no será eliminado de la base de datos. Podrá conservarse como historial.
             </div>
-
-            <h5 class="fw-bold mb-4">
-                <i class="bi bi-grid-fill text-primary me-2"></i>
-                Información de la especialidad
-            </h5>
-
-            <div class="row g-3">
-
-                <div class="col-md-6">
-                    <label class="form-label text-muted">Nombre</label>
-                    <p class="fw-semibold">@Model.Nombre</p>
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label text-muted">Estado actual</label>
-                    <p>
-                        <span class="badge bg-success">Activa</span>
-                    </p>
-                </div>
-
-                <div class="col-md-12">
-                    <label class="form-label text-muted">Descripción</label>
-                    <p>@(Model.Descripcion ?? "Sin descripción")</p>
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label text-muted">Fecha de registro</label>
-                    <p>@Model.FechaRegistro.ToString("dd/MM/yyyy")</p>
-                </div>
-
-            </div>
-
-            <hr class="my-4" />
-
-            <form asp-action="Delete" method="post">
-
-                <input type="hidden" name="id" value="@Model.Id" />
-
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a asp-action="Index" class="btn btn-light border">
-                        Cancelar
-                    </a>
-
-                    <button type="submit" class="btn btn-danger px-4">
-                        <i class="bi bi-x-circle-fill me-1"></i>
-                        Confirmar desactivación
-                    </button>
-
-                </div>
-
-            </form>
-
         </div>
     </div>
+
+    <div class="p-3 rounded-3" style="background-color: #F3F6F7;">
+
+        <h6 class="fw-bold mb-3" style="color: #176B68;">
+            <i class="bi bi-grid-fill me-2"></i>
+            Información de la especialidad
+        </h6>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Código
+            </label>
+            <div class="form-control bg-white">
+                @Model.Id
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Nombre
+            </label>
+            <div class="form-control bg-white">
+                @Model.Nombre
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Descripción
+            </label>
+            <div class="form-control bg-white" style="min-height: 60px; height: auto;">
+                @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Estado actual
+            </label>
+            <div>
+                <span class="badge rounded-pill px-3 py-2" style="background-color: #D9F3F0; color: #176B68;">
+                    Activa
+                </span>
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Fecha de registro
+            </label>
+            <div class="form-control bg-white">
+                @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="modal-footer" style="background-color: #FFFFFF; border-top: 1px solid #E5EEEE;">
+
+    <button type="button" class="btn btn-light border rounded-3 px-4" data-bs-dismiss="modal">
+        Cancelar
+    </button>
+
+    <form asp-action="Delete" asp-controller="Especialidades" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <button type="submit" class="btn btn-danger rounded-3 px-4">
+            <i class="bi bi-x-circle-fill me-1"></i>
+            Confirmar desactivación
+        </button>
+    </form>
+
 </div>

@@ -1,84 +1,183 @@
 @model WebCarsal.Models.EspecialidadFormViewModel
 
-@{
-    ViewData["Title"] = "Modificar especialidad";
-}
-
-<div class="container-fluid">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Modificar especialidad</h2>
-            <p class="text-muted mb-0">
-                Actualice la información de la especialidad.
-            </p>
-        </div>
-
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Volver
-        </a>
-    </div>
-
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-
-            <form asp-action="Edit" method="post">
-
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-grid-fill text-primary"></i>
-                    Información de la especialidad
-                </h5>
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label asp-for="Nombre" class="form-label"></label>
-
-                        <input asp-for="Nombre" class="form-control" />
-
-                        <span asp-validation-for="Nombre"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-12">
-                        <label asp-for="Descripcion" class="form-label"></label>
-
-                        <textarea asp-for="Descripcion"
-                                  class="form-control"
-                                  rows="4"></textarea>
-
-                        <span asp-validation-for="Descripcion"
-                              class="text-danger"></span>
-                    </div>
-
-                </div>
-
-                <hr class="my-4" />
-
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a asp-action="Index" class="btn btn-light border">
-                        Cancelar
-                    </a>
-
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-save-fill"></i>
-                        Guardar cambios
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+<style>
+    .especialidad-form {
+        color: #263F42;
     }
-}
+
+        .especialidad-form .modal-header {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E5EEEE;
+        }
+
+        .especialidad-form .modal-title {
+            color: #164B50;
+            font-weight: 700;
+        }
+
+        .especialidad-form .form-label {
+            color: #263F42;
+            font-weight: 600;
+            font-size: .9rem;
+            margin-bottom: 7px;
+        }
+
+        .especialidad-form .form-control {
+            border: 1px solid #D6E3E2;
+            border-radius: 9px;
+            min-height: 43px;
+            color: #263F42;
+            background: #FFFFFF;
+            font-size: .9rem;
+        }
+
+        .especialidad-form textarea.form-control {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        .especialidad-form .form-control:focus {
+            border-color: #20B8B0;
+            box-shadow: 0 0 0 .2rem rgba(32, 184, 176, .13);
+        }
+
+        .especialidad-form .form-control::placeholder {
+            color: #91A3A4;
+        }
+
+        .especialidad-form .text-danger {
+            font-size: .8rem;
+        }
+
+        .especialidad-form .modal-footer {
+            background: #FFFFFF;
+            border-top: 1px solid #E5EEEE;
+        }
+
+        .especialidad-form .btn-guardar {
+            background: #176B68;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 9px;
+            padding: 9px 20px;
+            font-weight: 600;
+        }
+
+            .especialidad-form .btn-guardar:hover {
+                background: #123C46;
+                color: #FFFFFF;
+            }
+
+        .especialidad-form .btn-cancelar {
+            background: #F0F4F4;
+            color: #263F42;
+            border: 1px solid #DCE6E5;
+            border-radius: 9px;
+            padding: 9px 20px;
+            font-weight: 600;
+        }
+
+            .especialidad-form .btn-cancelar:hover {
+                background: #D9F3F0;
+                color: #164B50;
+            }
+</style>
+
+<div class="especialidad-form">
+
+    <form asp-action="Edit"
+          asp-controller="Especialidades"
+          asp-route-id="@ViewBag.IdEspecialidad"
+          method="post"
+          id="formEspecialidad">
+
+        @Html.AntiForgeryToken()
+
+        <div class="modal-header px-4 py-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                     style="width:42px;height:42px;background:#D9F3F0;color:#176B68;">
+                    <i class="bi bi-pencil-square fs-5"></i>
+                </div>
+
+                <div>
+                    <h5 class="modal-title mb-0">Modificar especialidad</h5>
+                    <small class="text-secondary">
+                        Actualice la información de la especialidad
+                    </small>
+                </div>
+            </div>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body p-4">
+
+            <div class="mb-4">
+                <h6 class="fw-bold mb-1" style="color:#176B68;">
+                    <i class="bi bi-grid-fill me-1"></i>
+                    Datos de la especialidad
+                </h6>
+
+                <small class="text-secondary">
+                    Modifique el nombre y la descripción correspondiente.
+                </small>
+            </div>
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"
+                 role="alert"></div>
+
+            <div class="row g-3">
+
+                <div class="col-12">
+                    <label asp-for="Nombre" class="form-label">
+                        Nombre de la especialidad
+                    </label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           placeholder="Ej. Ortodoncia" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Descripcion" class="form-label">
+                        Descripción
+                    </label>
+
+                    <textarea asp-for="Descripcion"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Ingrese una descripción de la especialidad..."></textarea>
+
+                    <span asp-validation-for="Descripcion"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modal-footer px-4 py-3">
+
+            <button type="button"
+                    class="btn btn-cancelar"
+                    data-bs-dismiss="modal">
+                <i class="bi bi-x-circle me-1"></i>
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn btn-guardar">
+                <i class="bi bi-check-circle me-1"></i>
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </form>
+</div>

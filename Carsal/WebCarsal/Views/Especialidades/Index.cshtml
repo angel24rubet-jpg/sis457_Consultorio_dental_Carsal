@@ -4,20 +4,162 @@
     ViewData["Title"] = "Especialidades";
 }
 
-<div class="container-fluid">
+<style>
+    .especialidades-page {
+        color: #263F42;
+    }
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        .especialidades-page .titulo-principal {
+            color: #164B50;
+            font-weight: 700;
+        }
+
+        .especialidades-page .subtitulo {
+            color: #718589;
+        }
+
+        .especialidades-page .card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .especialidades-page .form-control,
+        .especialidades-page .input-group-text {
+            border-color: #D6E3E2;
+        }
+
+            .especialidades-page .form-control:focus {
+                border-color: #20B8B0;
+                box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.15);
+            }
+
+    .btn-especialidad {
+        background-color: #176B68;
+        color: #FFFFFF;
+        border: 1px solid #176B68;
+    }
+
+        .btn-especialidad:hover {
+            background-color: #164B50;
+            border-color: #164B50;
+            color: #FFFFFF;
+        }
+
+    .tabla-especialidades {
+        margin-bottom: 0;
+    }
+
+        .tabla-especialidades thead th {
+            background-color: #176B68;
+            color: #FFFFFF;
+            font-weight: 600;
+            padding: 14px 12px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .tabla-especialidades tbody td {
+            padding: 13px 12px;
+            color: #263F42;
+            border-bottom: 1px solid #E5EEEE;
+        }
+
+        .tabla-especialidades tbody tr:hover {
+            background-color: #F0FAF9;
+        }
+
+        .tabla-especialidades tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .badge-activa {
+        background-color: #D9F3F0;
+        color: #176B68;
+        font-weight: 600;
+        padding: 7px 12px;
+    }
+
+    .acciones-especialidad .btn {
+        border-radius: 7px;
+        width: 34px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .especialidades-page .card-header,
+    .especialidades-page .card-footer {
+        background-color: #FFFFFF;
+        border-color: #E5EEEE;
+    }
+
+    #modalEspecialidad .modal-content {
+        border: none;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    #modalEspecialidad .modal-header {
+        padding: 18px 22px;
+    }
+
+    #modalEspecialidad .modal-body {
+        padding: 22px;
+    }
+
+    #modalEspecialidad .modal-footer {
+        padding: 15px 22px;
+    }
+
+    .notificacion-especialidad {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 2000;
+        min-width: 280px;
+        max-width: 400px;
+        padding: 15px 18px;
+        border-radius: 10px;
+        background-color: #FFFFFF;
+        box-shadow: 0 5px 22px rgba(0, 0, 0, 0.15);
+        display: none;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .notificacion-especialidad.exito {
+            border-left: 5px solid #176B68;
+        }
+
+        .notificacion-especialidad.error {
+            border-left: 5px solid #DC3545;
+        }
+
+        .notificacion-especialidad .mensaje {
+            color: #263F42;
+            font-weight: 500;
+        }
+</style>
+
+<div class="container-fluid especialidades-page">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Gestión de especialidades</h2>
-            <p class="text-muted mb-0">
+            <h2 class="titulo-principal mb-1">Gestión de especialidades</h2>
+            <p class="subtitulo mb-0">
                 Administración de las especialidades médicas de la clínica
             </p>
         </div>
 
-        <a asp-action="Create" class="btn btn-primary px-3 py-2">
+        <button type="button"
+                class="btn btn-especialidad px-3 py-2 rounded-3"
+                data-url="@Url.Action("Create", "Especialidades")"
+                onclick="abrirModalEspecialidad(this)">
             <i class="bi bi-plus-circle-fill me-1"></i>
             Registrar especialidad
-        </a>
+        </button>
     </div>
 
     @if (TempData["Mensaje"] != null)
@@ -39,19 +181,19 @@
     }
 
     <!-- BUSCADOR -->
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card shadow-sm mb-4">
         <div class="card-body p-3">
             <form asp-action="Index" method="get">
                 <div class="row g-2 align-items-end">
 
                     <div class="col-md-10">
-                        <label class="form-label fw-semibold">
+                        <label class="form-label fw-semibold" style="color: #164B50;">
                             Buscar especialidad
                         </label>
 
                         <div class="input-group">
                             <span class="input-group-text bg-white">
-                                <i class="bi bi-search"></i>
+                                <i class="bi bi-search" style="color: #176B68;"></i>
                             </span>
 
                             <input type="text"
@@ -63,7 +205,8 @@
                     </div>
 
                     <div class="col-md-2 d-grid">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-especialidad">
+                            <i class="bi bi-search me-1"></i>
                             Buscar
                         </button>
                     </div>
@@ -74,11 +217,11 @@
     </div>
 
     <!-- TABLA -->
-    <div class="card border-0 shadow-sm">
+    <div class="card shadow-sm">
 
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0 fw-bold">
-                <i class="bi bi-grid-fill text-primary me-2"></i>
+        <div class="card-header py-3">
+            <h5 class="mb-0 fw-bold" style="color: #164B50;">
+                <i class="bi bi-grid-fill me-2" style="color: #176B68;"></i>
                 Lista de especialidades activas
             </h5>
         </div>
@@ -86,9 +229,9 @@
         <div class="card-body p-0">
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle tabla-especialidades">
 
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>Nombre</th>
                             <th>Descripción</th>
@@ -110,11 +253,13 @@
                                     </td>
 
                                     <td>
-                                        @(especialidad.Descripcion ?? "—")
-                                    </td>
+                                        @(string.IsNullOrWhiteSpace(especialidad.Descripcion)
+                                                                        ? "—"
+                                                                        : especialidad.Descripcion)
+                            </td>
 
                                     <td>
-                                        <span class="badge bg-success">
+                                        <span class="badge rounded-pill badge-activa">
                                             Activa
                                         </span>
                                     </td>
@@ -124,39 +269,42 @@
                                     </td>
 
                                     <td class="text-center">
-                                        <div class="d-flex justify-content-center gap-1">
+                                        <div class="d-flex justify-content-center gap-1 acciones-especialidad">
 
-                                            <a asp-action="Details"
-                                               asp-route-id="@especialidad.Id"
-                                               class="btn btn-sm btn-outline-info"
-                                               title="Ver detalles">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-info"
+                                                    title="Ver detalles"
+                                                    data-url="@Url.Action("Details", "Especialidades", new { id = especialidad.Id })"
+                                                    onclick="abrirModalEspecialidad(this)">
                                                 <i class="bi bi-eye-fill"></i>
-                                            </a>
+                                            </button>
 
-                                            <a asp-action="Edit"
-                                               asp-route-id="@especialidad.Id"
-                                               class="btn btn-sm btn-outline-primary"
-                                               title="Modificar">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    title="Modificar"
+                                                    data-url="@Url.Action("Edit", "Especialidades", new { id = especialidad.Id })"
+                                                    onclick="abrirModalEspecialidad(this)">
                                                 <i class="bi bi-pencil-fill"></i>
-                                            </a>
+                                            </button>
 
-                                            <a asp-action="Delete"
-                                               asp-route-id="@especialidad.Id"
-                                               class="btn btn-sm btn-outline-danger"
-                                               title="Desactivar">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Desactivar"
+                                                    data-url="@Url.Action("Delete", "Especialidades", new { id = especialidad.Id })"
+                                                    onclick="abrirModalEspecialidad(this)">
                                                 <i class="bi bi-x-circle-fill"></i>
-                                            </a>
+                                            </button>
 
                                         </div>
                                     </td>
                                 </tr>
-                            }
+                                                }
                         }
                         else
                         {
                             <tr>
                                 <td colspan="5" class="text-center py-5">
-                                    <i class="bi bi-grid text-muted fs-1"></i>
+                                    <i class="bi bi-grid text-muted" style="font-size: 40px;"></i>
 
                                     <p class="fw-semibold mt-2 mb-1">
                                         No se encontraron especialidades
@@ -175,11 +323,188 @@
             </div>
         </div>
 
-        <div class="card-footer bg-white text-muted">
+        <div class="card-footer py-3 text-muted">
             Total de especialidades encontradas:
-            <strong>@Model.Count()</strong>
+            <strong style="color: #176B68;">@Model.Count()</strong>
         </div>
 
     </div>
 
 </div>
+
+<!-- MODAL -->
+<div class="modal fade" id="modalEspecialidad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="contenidoModalEspecialidad">
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICACION FLOTANTE -->
+<div id="notificacionEspecialidad" class="notificacion-especialidad">
+    <i id="iconoNotificacionEspecialidad" class="bi bi-check-circle-fill fs-5"></i>
+    <span id="mensajeNotificacionEspecialidad" class="mensaje"></span>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const modalEspecialidadElemento = document.getElementById("modalEspecialidad");
+        const contenidoModalEspecialidad = document.getElementById("contenidoModalEspecialidad");
+        const modalEspecialidad = new bootstrap.Modal(modalEspecialidadElemento);
+
+        let temporizadorNotificacionEspecialidad;
+
+        async function abrirModalEspecialidad(elemento) {
+            const url = elemento.dataset.url;
+
+            contenidoModalEspecialidad.innerHTML = `
+                <div class="modal-body text-center py-5">
+                    <div class="spinner-border" style="color: #176B68;" role="status"></div>
+                    <p class="mt-3 mb-0 text-muted">Cargando información...</p>
+                </div>`;
+
+            modalEspecialidad.show();
+
+            try {
+                const respuesta = await fetch(url, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudo cargar la información.");
+                }
+
+                const html = await respuesta.text();
+                contenidoModalEspecialidad.innerHTML = html;
+
+                configurarFormularioEspecialidad();
+            }
+            catch (error) {
+                contenidoModalEspecialidad.innerHTML = `
+                    <div class="modal-body text-center p-4">
+                        <i class="bi bi-exclamation-circle text-danger fs-1"></i>
+                        <p class="mt-3 mb-0">${error.message}</p>
+                        <button type="button" class="btn btn-secondary mt-3"
+                                data-bs-dismiss="modal">Cerrar</button>
+                    </div>`;
+            }
+        }
+
+        function configurarFormularioEspecialidad() {
+            const formulario = contenidoModalEspecialidad.querySelector("form");
+
+            if (!formulario) {
+                return;
+            }
+
+            formulario.addEventListener("submit", async function (evento) {
+                evento.preventDefault();
+
+                if (window.jQuery && $(formulario).valid && !$(formulario).valid()) {
+                    return;
+                }
+
+                const botonEnviar = formulario.querySelector('button[type="submit"]');
+
+                if (botonEnviar) {
+                    botonEnviar.disabled = true;
+                    botonEnviar.innerHTML = `
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                        Procesando...`;
+                }
+
+                try {
+                    const respuesta = await fetch(formulario.action, {
+                        method: "POST",
+                        body: new FormData(formulario),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const tipoContenido = respuesta.headers.get("content-type") || "";
+
+                    if (tipoContenido.includes("application/json")) {
+                        const resultado = await respuesta.json();
+
+                        if (!respuesta.ok || !resultado.success) {
+                            mostrarNotificacionEspecialidad(
+                                resultado.message || "No se pudo completar la operación.",
+                                false
+                            );
+
+                            if (botonEnviar) {
+                                botonEnviar.disabled = false;
+                                botonEnviar.innerHTML = `
+                                    <i class="bi bi-x-circle-fill me-1"></i>
+                                    Confirmar desactivación`;
+                            }
+
+                            return;
+                        }
+
+                        modalEspecialidad.hide();
+
+                        mostrarNotificacionEspecialidad(resultado.message, true);
+
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 900);
+
+                        return;
+                    }
+
+                    const html = await respuesta.text();
+
+                    if (!respuesta.ok) {
+                        throw new Error("No se pudo completar la operación.");
+                    }
+
+                    contenidoModalEspecialidad.innerHTML = html;
+                    configurarFormularioEspecialidad();
+
+                }
+                catch (error) {
+                    mostrarNotificacionEspecialidad(error.message, false);
+
+                    if (botonEnviar) {
+                        botonEnviar.disabled = false;
+                    }
+                }
+            });
+        }
+
+        function mostrarNotificacionEspecialidad(mensaje, exito) {
+            const notificacion = document.getElementById("notificacionEspecialidad");
+            const icono = document.getElementById("iconoNotificacionEspecialidad");
+            const texto = document.getElementById("mensajeNotificacionEspecialidad");
+
+            clearTimeout(temporizadorNotificacionEspecialidad);
+
+            texto.textContent = mensaje;
+
+            notificacion.classList.remove("exito", "error");
+            notificacion.classList.add(exito ? "exito" : "error");
+
+            icono.className = exito
+                ? "bi bi-check-circle-fill fs-5"
+                : "bi bi-exclamation-circle-fill fs-5";
+
+            icono.style.color = exito ? "#176B68" : "#DC3545";
+
+            notificacion.style.display = "flex";
+
+            temporizadorNotificacionEspecialidad = setTimeout(() => {
+                notificacion.style.display = "none";
+            }, 4000);
+        }
+
+        modalEspecialidadElemento.addEventListener("hidden.bs.modal", function () {
+            contenidoModalEspecialidad.innerHTML = "";
+        });
+    </script>
+}

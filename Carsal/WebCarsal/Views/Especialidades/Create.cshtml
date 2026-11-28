@@ -1,87 +1,123 @@
 @model WebCarsal.Models.EspecialidadFormViewModel
 
-@{
-    ViewData["Title"] = "Registrar especialidad";
-}
+<style>
+    .especialidad-create {
+        color: #263F42;
+    }
 
-<div class="container-fluid">
+        .especialidad-create .form-label {
+            color: #164B50;
+            font-weight: 600;
+        }
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Registrar especialidad</h2>
-            <p class="text-muted mb-0">
-                Ingrese la información de la nueva especialidad.
-            </p>
-        </div>
+        .especialidad-create .form-control {
+            border: 1px solid #D6E3E2;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
 
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Volver
-        </a>
+            .especialidad-create .form-control:focus {
+                border-color: #20B8B0;
+                box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.15);
+            }
+
+        .especialidad-create .btn-guardar,
+        #modalEspecialidad .modal-footer .btn-guardar {
+            background-color: #176B68 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #176B68 !important;
+            font-weight: 500;
+            box-shadow: none !important;
+        }
+
+            .especialidad-create .btn-guardar:hover,
+            #modalEspecialidad .modal-footer .btn-guardar:hover {
+                background-color: #164B50 !important;
+                border-color: #164B50 !important;
+                color: #FFFFFF !important;
+            }
+</style>
+
+<div class="modal-header" style="background-color: #D9F3F0; border-bottom: 1px solid #C5E5E1;">
+    <div>
+        <h5 class="modal-title fw-bold" style="color: #164B50;">
+            <i class="bi bi-grid-fill me-2" style="color: #176B68;"></i>
+            Registrar especialidad
+        </h5>
+        <small style="color: #527477;">
+            Ingrese la información de la nueva especialidad.
+        </small>
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-
-            <form asp-action="Create" method="post">
-
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-grid-fill text-primary"></i>
-                    Información de la especialidad
-                </h5>
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label asp-for="Nombre" class="form-label"></label>
-
-                        <input asp-for="Nombre"
-                               class="form-control"
-                               placeholder="Ej. Ortodoncia" />
-
-                        <span asp-validation-for="Nombre"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-12">
-                        <label asp-for="Descripcion" class="form-label"></label>
-
-                        <textarea asp-for="Descripcion"
-                                  class="form-control"
-                                  rows="4"
-                                  placeholder="Descripción de la especialidad..."></textarea>
-
-                        <span asp-validation-for="Descripcion"
-                              class="text-danger"></span>
-                    </div>
-
-                </div>
-
-                <hr class="my-4" />
-
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a asp-action="Index" class="btn btn-light border">
-                        Cancelar
-                    </a>
-
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-save-fill"></i>
-                        Registrar especialidad
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-    </div>
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Cerrar">
+    </button>
 </div>
 
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}
+<div class="modal-body especialidad-create" style="background-color: #FFFFFF;">
+
+    <form asp-action="Create"
+          asp-controller="Especialidades"
+          method="post"
+          id="formEspecialidad">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="p-3 rounded-3" style="background-color: #F3F6F7;">
+
+            <h6 class="fw-bold mb-3" style="color: #176B68;">
+                Información de la especialidad
+            </h6>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+
+                <input asp-for="Nombre"
+                       class="form-control"
+                       placeholder="Ej. Ortodoncia"
+                       autocomplete="off" />
+
+                <span asp-validation-for="Nombre"
+                      class="text-danger small">
+                </span>
+            </div>
+
+            <div class="mb-1">
+                <label asp-for="Descripcion" class="form-label"></label>
+
+                <textarea asp-for="Descripcion"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Descripción de la especialidad..."></textarea>
+
+                <span asp-validation-for="Descripcion"
+                      class="text-danger small">
+                </span>
+            </div>
+
+        </div>
+
+    </form>
+</div>
+
+<div class="modal-footer" style="background-color: #FFFFFF; border-top: 1px solid #E5EEEE;">
+
+    <button type="button"
+            class="btn btn-light border rounded-3 px-4"
+            data-bs-dismiss="modal">
+        Cancelar
+    </button>
+
+    <button type="submit"
+            form="formEspecialidad"
+            class="btn btn-guardar rounded-3 px-4">
+        <i class="bi bi-save-fill me-1"></i>
+        Registrar especialidad
+    </button>
+</div>

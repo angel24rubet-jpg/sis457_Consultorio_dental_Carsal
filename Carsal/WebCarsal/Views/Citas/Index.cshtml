@@ -4,32 +4,189 @@
     ViewData["Title"] = "Citas";
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<style>
+    .citas-page {
+        color: #263F42;
+    }
+
+        .citas-page .titulo-principal {
+            color: #164B50;
+            font-weight: 700;
+        }
+
+        .citas-page .subtitulo {
+            color: #718589;
+        }
+
+        .citas-page .card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+    .tabla-citas {
+        margin-bottom: 0;
+    }
+
+        .tabla-citas thead th {
+            background-color: #176B68;
+            color: #FFFFFF;
+            font-weight: 600;
+            padding: 14px 12px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .tabla-citas tbody td {
+            padding: 13px 12px;
+            color: #263F42;
+            border-bottom: 1px solid #E5EEEE;
+        }
+
+        .tabla-citas tbody tr:hover {
+            background-color: #F0FAF9;
+        }
+
+        .tabla-citas tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .btn-citas {
+        background-color: #176B68;
+        color: #FFFFFF;
+        border: 1px solid #176B68;
+    }
+
+        .btn-citas:hover {
+            background-color: #164B50;
+            border-color: #164B50;
+            color: #FFFFFF;
+        }
+
+    .badge-pendiente {
+        background-color: #FFF0C2;
+        color: #795900;
+        padding: 7px 12px;
+        font-weight: 600;
+    }
+
+    .badge-atendida {
+        background-color: #D9F3F0;
+        color: #176B68;
+        padding: 7px 12px;
+        font-weight: 600;
+    }
+
+    .acciones-citas .btn {
+        border-radius: 7px;
+        width: 34px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .citas-page .card-header,
+    .citas-page .card-footer {
+        background-color: #FFFFFF;
+        border-color: #E5EEEE;
+    }
+
+    #modalCita .modal-content {
+        border: none;
+        border-radius: 14px;
+        overflow: visible;
+    }
+
+    .notificacion-cita {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 2000;
+        min-width: 280px;
+        max-width: 400px;
+        padding: 15px 18px;
+        border-radius: 10px;
+        background-color: #FFFFFF;
+        box-shadow: 0 5px 22px rgba(0, 0, 0, 0.15);
+        display: none;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .notificacion-cita.exito {
+            border-left: 5px solid #176B68;
+        }
+
+        .notificacion-cita.error {
+            border-left: 5px solid #DC3545;
+        }
+
+        .notificacion-cita .mensaje {
+            color: #263F42;
+            font-weight: 500;
+        }
+</style>
+
+<div class="container-fluid citas-page">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2><i class="bi bi-calendar-check"></i> Gestión de Citas</h2>
-            <p class="text-muted mb-0">Administración de citas odontológicas</p>
+            <h2 class="titulo-principal mb-1">
+                <i class="bi bi-calendar-check me-2" style="color: #176B68;"></i>
+                Gestión de Citas
+            </h2>
+
+            <p class="subtitulo mb-0">
+                Citas programadas para el día @DateTime.Today.ToString("dd/MM/yyyy")
+            </p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Nueva cita
-        </a>
+
+        <button type="button"
+                class="btn btn-citas px-3 py-2 rounded-3"
+                data-url="@Url.Action("Create", "Citas")"
+                onclick="abrirModalCita(this)">
+            <i class="bi bi-plus-circle-fill me-1"></i>
+            Nueva cita
+        </button>
     </div>
 
+    <!-- MENSAJES -->
     @if (TempData["Mensaje"] != null)
     {
-        <div class="alert alert-success">@TempData["Mensaje"]</div>
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">@TempData["Error"]</div>
+        <div class="alert alert-warning alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     }
 
+    <!-- TABLA -->
     <div class="card shadow-sm">
-        <div class="card-body">
+
+        <div class="card-header py-3">
+            <h5 class="mb-0 fw-bold" style="color: #164B50;">
+                <i class="bi bi-calendar2-week me-2" style="color: #176B68;"></i>
+                Citas del día
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+
+                <table class="table table-hover align-middle tabla-citas">
+
+                    <thead>
                         <tr>
                             <th>Fecha</th>
                             <th>Hora</th>
@@ -40,47 +197,74 @@
                             <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @if (Model.Any())
                         {
                             @foreach (var cita in Model)
                             {
                                 <tr>
-                                    <td>@cita.FechaHora.ToString("dd/MM/yyyy")</td>
-                                    <td>@cita.FechaHora.ToString("HH:mm")</td>
+                                    <td>
+                                        @cita.FechaHora.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @cita.FechaHora.ToString("HH:mm")
+                                    </td>
+
                                     <td>
                                         @cita.IdPacienteNavigation.Nombres
                                         @cita.IdPacienteNavigation.PrimerApellido
                                         @cita.IdPacienteNavigation.SegundoApellido
                                     </td>
+
                                     <td>
                                         Dr. @cita.IdDoctorNavigation.Nombres
                                         @cita.IdDoctorNavigation.Apellidos
                                     </td>
-                                    <td>@cita.IdDoctorNavigation.IdEspecialidadNavigation.Nombre</td>
+
+                                    <td>
+                                        @cita.IdDoctorNavigation.IdEspecialidadNavigation.Nombre
+                                    </td>
+
                                     <td>
                                         @if (cita.Estado == "Pendiente")
                                         {
-                                            <span class="badge bg-warning text-dark">Pendiente</span>
+                                            <span class="badge rounded-pill badge-pendiente">
+                                                Pendiente
+                                            </span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-success">Atendida</span>
+                                            <span class="badge rounded-pill badge-atendida">
+                                                Atendida
+                                            </span>
                                         }
                                     </td>
-                                    <td class="text-center">
-                                        <a asp-action="Details" asp-route-id="@cita.Id"
-                                           class="btn btn-sm btn-outline-info" title="Detalles">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
 
-                                        @if (cita.Estado == "Pendiente")
-                                        {
-                                            <a asp-action="Edit" asp-route-id="@cita.Id"
-                                               class="btn btn-sm btn-outline-primary" title="Editar">
-                                                <i class="bi bi-pencil"></i>
-                                            </a>
-                                        }
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1 acciones-citas">
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-info"
+                                                    title="Ver detalles"
+                                                    data-url="@Url.Action("Details", "Citas", new { id = cita.Id })"
+                                                    onclick="abrirModalCita(this)">
+                                                <i class="bi bi-eye-fill"></i>
+                                            </button>
+
+                                            @if (cita.Estado == "Pendiente")
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        title="Modificar cita"
+                                                        data-url="@Url.Action("Edit", "Citas", new { id = cita.Id })"
+                                                        onclick="abrirModalCita(this)">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </button>
+                                            }
+
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -88,14 +272,522 @@
                         else
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">
-                                    No existen citas registradas.
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-calendar-x text-muted" style="font-size: 40px;"></i>
+
+                                    <p class="fw-semibold mt-2 mb-1">
+                                        No hay citas programadas para hoy
+                                    </p>
+
+                                    <p class="text-muted mb-0">
+                                        Puede registrar una nueva cita con el botón Nueva cita.
+                                    </p>
                                 </td>
                             </tr>
                         }
                     </tbody>
+
                 </table>
+
             </div>
+        </div>
+
+        <div class="card-footer py-3 text-muted">
+            Total de citas del día:
+            <strong style="color: #176B68;">@Model.Count()</strong>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="modalCita" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="contenidoModalCita">
         </div>
     </div>
 </div>
+
+<!-- NOTIFICACION -->
+<div id="notificacionCita" class="notificacion-cita">
+    <i id="iconoNotificacionCita" class="bi bi-check-circle-fill fs-5"></i>
+    <span id="mensajeNotificacionCita" class="mensaje"></span>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const modalCitaElemento = document.getElementById("modalCita");
+        const contenidoModalCita = document.getElementById("contenidoModalCita");
+        const modalCita = new bootstrap.Modal(modalCitaElemento);
+
+        const urlBuscarPacientes = '@Url.Action("BuscarPacientes", "Citas")';
+        const urlObtenerDoctores = '@Url.Action("ObtenerDoctores", "Citas")';
+        const urlObtenerHorarios = '@Url.Action("ObtenerHorarios", "Citas")';
+
+        let temporizadorNotificacionCita;
+        let temporizadorBusquedaPaciente;
+        let numeroBusquedaPaciente = 0;
+
+        // ABRIR MODAL
+        async function abrirModalCita(elemento) {
+            const url = elemento.dataset.url;
+
+            contenidoModalCita.innerHTML = `
+                <div class="modal-body text-center py-5">
+                    <div class="spinner-border" style="color: #176B68;" role="status"></div>
+                    <p class="mt-3 mb-0 text-muted">Cargando información...</p>
+                </div>`;
+
+            modalCita.show();
+
+            try {
+                const respuesta = await fetch(url, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!respuesta.ok) {
+                    let mensaje = "No se pudo cargar la información.";
+
+                    try {
+                        const error = await respuesta.json();
+                        mensaje = error.message || mensaje;
+                    } catch { }
+
+                    throw new Error(mensaje);
+                }
+
+                const html = await respuesta.text();
+                contenidoModalCita.innerHTML = html;
+
+                configurarFormularioCita();
+                configurarControlesCita();
+            }
+            catch (error) {
+                contenidoModalCita.innerHTML = `
+                    <div class="modal-body text-center p-4">
+                        <i class="bi bi-exclamation-circle text-danger fs-1"></i>
+                        <p class="mt-3 mb-0">${error.message}</p>
+                        <button type="button" class="btn btn-secondary mt-3"
+                                data-bs-dismiss="modal">Cerrar</button>
+                    </div>`;
+            }
+        }
+
+        // CONFIGURAR FORMULARIO
+        function configurarFormularioCita() {
+            const formulario = contenidoModalCita.querySelector("form");
+
+            if (!formulario) {
+                return;
+            }
+
+            formulario.addEventListener("submit", async function (evento) {
+                evento.preventDefault();
+
+                if (window.jQuery && $(formulario).valid && !$(formulario).valid()) {
+                    return;
+                }
+
+                const botonEnviar = formulario.querySelector('button[type="submit"]');
+
+                const esEdicion = formulario.action.toLowerCase().includes("/edit");
+                const textoBoton = esEdicion ? "Guardar cambios" : "Guardar cita";
+
+                if (botonEnviar) {
+                    botonEnviar.disabled = true;
+                    botonEnviar.innerHTML = `
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                        Procesando...`;
+                }
+
+                try {
+                    const respuesta = await fetch(formulario.action, {
+                        method: "POST",
+                        body: new FormData(formulario),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const tipoContenido = respuesta.headers.get("content-type") || "";
+
+                    if (tipoContenido.includes("application/json")) {
+                        const resultado = await respuesta.json();
+
+                        if (!respuesta.ok || !resultado.success) {
+                            throw new Error(resultado.message || "No se pudo completar la operación.");
+                        }
+
+                        modalCita.hide();
+
+                        mostrarNotificacionCita(resultado.message, true);
+
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 900);
+
+                        return;
+                    }
+
+                    const html = await respuesta.text();
+
+                    if (!respuesta.ok) {
+                        throw new Error("No se pudo completar la operación.");
+                    }
+
+                    contenidoModalCita.innerHTML = html;
+
+                    configurarFormularioCita();
+                    configurarControlesCita();
+                }
+                catch (error) {
+                    mostrarNotificacionCita(error.message, false);
+
+                    if (botonEnviar) {
+                        botonEnviar.disabled = false;
+                        botonEnviar.innerHTML = `
+                            <i class="bi bi-save-fill me-1"></i>
+                            ${textoBoton}`;
+                    }
+                }
+            });
+        }
+
+        // CONFIGURAR CONTROLES DEL FORMULARIO
+        function configurarControlesCita() {
+            configurarBuscadorPaciente();
+
+            const especialidad = contenidoModalCita.querySelector("#IdEspecialidad");
+            const doctor = contenidoModalCita.querySelector("#IdDoctor");
+            const fecha = contenidoModalCita.querySelector("#Fecha");
+            const hora = contenidoModalCita.querySelector("#Hora");
+
+            // CARGAR DOCTORES POR ESPECIALIDAD
+            if (especialidad && doctor) {
+                especialidad.addEventListener("change", async function () {
+                    doctor.innerHTML = '<option value="">Seleccione un doctor</option>';
+
+                    if (hora) {
+                        hora.innerHTML = '<option value="">Primero seleccione doctor y fecha</option>';
+                    }
+
+                    if (!this.value) {
+                        return;
+                    }
+
+                    try {
+                        const respuesta = await fetch(
+                            urlObtenerDoctores + '?idEspecialidad=' + encodeURIComponent(this.value)
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error();
+                        }
+
+                        const doctores = await respuesta.json();
+
+                        doctores.forEach(item => {
+                            const opcion = document.createElement("option");
+                            opcion.value = item.id;
+                            opcion.textContent = item.nombre;
+                            doctor.appendChild(opcion);
+                        });
+                    }
+                    catch {
+                        mostrarNotificacionCita("No se pudieron cargar los doctores.", false);
+                    }
+                });
+            }
+
+            // CARGAR HORARIOS DISPONIBLES
+            if (doctor && fecha && hora) {
+                const cargarHorarios = async function () {
+                    const horaSeleccionada = hora.value;
+
+                    if (!doctor.value || !fecha.value) {
+                        hora.innerHTML = '<option value="">Seleccione doctor y fecha</option>';
+                        return;
+                    }
+
+                    const idCita = contenidoModalCita.querySelector("#IdCita")?.value || "";
+
+                    hora.innerHTML = '<option value="">Cargando horarios...</option>';
+
+                    try {
+                        const parametros = new URLSearchParams({
+                            idDoctor: doctor.value,
+                            fecha: fecha.value
+                        });
+
+                        if (idCita) {
+                            parametros.append("idCita", idCita);
+                        }
+
+                        const respuesta = await fetch(
+                            urlObtenerHorarios + '?' + parametros.toString()
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error();
+                        }
+
+                        const horarios = await respuesta.json();
+
+                        hora.innerHTML = '<option value="">Seleccione un horario</option>';
+
+                        horarios.forEach(item => {
+                            const opcion = document.createElement("option");
+                            opcion.value = item;
+                            opcion.textContent = item;
+                            hora.appendChild(opcion);
+                        });
+
+                        // CONSERVAR LA HORA SI SIGUE DISPONIBLE
+                        if (horaSeleccionada && horarios.includes(horaSeleccionada)) {
+                            hora.value = horaSeleccionada;
+                        }
+
+                        if (horarios.length === 0) {
+                            hora.innerHTML = '<option value="">No hay horarios disponibles</option>';
+                        }
+                    }
+                    catch {
+                        hora.innerHTML = '<option value="">Error al cargar horarios</option>';
+                        mostrarNotificacionCita("No se pudieron cargar los horarios.", false);
+                    }
+                };
+
+                doctor.addEventListener("change", cargarHorarios);
+                fecha.addEventListener("change", cargarHorarios);
+
+                if (doctor.value && fecha.value) {
+                    cargarHorarios();
+                }
+            }
+        }
+
+        // BUSCADOR DINAMICO DE PACIENTES
+        function configurarBuscadorPaciente() {
+            const buscador = contenidoModalCita.querySelector("#buscadorPaciente");
+            const idPaciente = contenidoModalCita.querySelector("#IdPaciente");
+
+            if (!buscador || !idPaciente) {
+                return;
+            }
+
+            // RECUPERAR EL NOMBRE DEL PACIENTE EN EDICION O VALIDACION
+            const nombreSeleccionado = contenidoModalCita.querySelector("#nombrePacienteSeleccionado");
+
+            if (nombreSeleccionado && nombreSeleccionado.textContent.trim()) {
+                buscador.value = nombreSeleccionado.textContent.trim();
+            }
+
+            buscador.addEventListener("input", function () {
+                // Si escribe nuevamente, debe seleccionar un resultado
+                idPaciente.value = "";
+
+                const seleccionado = contenidoModalCita.querySelector("#pacienteSeleccionado");
+
+                if (seleccionado) {
+                    seleccionado.style.display = "none";
+                }
+
+                clearTimeout(temporizadorBusquedaPaciente);
+
+                const termino = this.value.trim();
+
+                if (termino.length < 2) {
+                    ocultarResultadosPacientes();
+                    return;
+                }
+
+                mostrarCargandoPacientes();
+
+                temporizadorBusquedaPaciente = setTimeout(() => {
+                    buscarPacientes(termino);
+                }, 300);
+            });
+        }
+
+        async function buscarPacientes(termino) {
+            const numeroActual = ++numeroBusquedaPaciente;
+
+            try {
+                const respuesta = await fetch(
+                    urlBuscarPacientes + '?termino=' + encodeURIComponent(termino),
+                    {
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    }
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error();
+                }
+
+                const pacientes = await respuesta.json();
+
+                // Evitar mostrar resultados de una búsqueda anterior
+                if (numeroActual !== numeroBusquedaPaciente) {
+                    return;
+                }
+
+                mostrarResultadosPacientes(pacientes);
+            }
+            catch {
+                mostrarMensajeBuscador("No se pudo realizar la búsqueda.");
+            }
+        }
+
+        function mostrarCargandoPacientes() {
+            const resultados = contenidoModalCita.querySelector("#resultadosPacientes");
+
+            if (!resultados) return;
+
+            resultados.innerHTML = '<div class="mensaje-buscador">Buscando pacientes...</div>';
+            resultados.style.display = "block";
+        }
+
+        function mostrarResultadosPacientes(pacientes) {
+            const resultados = contenidoModalCita.querySelector("#resultadosPacientes");
+
+            if (!resultados) return;
+
+            resultados.replaceChildren();
+
+            if (!pacientes || pacientes.length === 0) {
+                mostrarMensajeBuscador("No se encontraron pacientes activos.");
+                return;
+            }
+
+            pacientes.forEach(paciente => {
+                const boton = document.createElement("button");
+
+                boton.type = "button";
+                boton.className = "resultado-paciente";
+
+                const nombre = document.createElement("div");
+                nombre.className = "fw-semibold";
+                nombre.textContent = paciente.nombre;
+
+                const ci = document.createElement("small");
+                ci.className = "text-muted";
+                ci.textContent = "CI: " + paciente.ci;
+
+                boton.appendChild(nombre);
+                boton.appendChild(ci);
+
+                boton.addEventListener("click", function () {
+                    seleccionarPaciente(paciente);
+                });
+
+                resultados.appendChild(boton);
+            });
+
+            resultados.style.display = "block";
+        }
+
+        function mostrarMensajeBuscador(mensaje) {
+            const resultados = contenidoModalCita.querySelector("#resultadosPacientes");
+
+            if (!resultados) return;
+
+            resultados.innerHTML = "";
+
+            const texto = document.createElement("div");
+            texto.className = "mensaje-buscador";
+            texto.textContent = mensaje;
+
+            resultados.appendChild(texto);
+            resultados.style.display = "block";
+        }
+
+        function seleccionarPaciente(paciente) {
+            const idPaciente = contenidoModalCita.querySelector("#IdPaciente");
+            const buscador = contenidoModalCita.querySelector("#buscadorPaciente");
+            const seleccionado = contenidoModalCita.querySelector("#pacienteSeleccionado");
+            const nombreSeleccionado = contenidoModalCita.querySelector("#nombrePacienteSeleccionado");
+
+            if (!idPaciente || !buscador) return;
+
+            idPaciente.value = paciente.id;
+            buscador.value = paciente.nombre;
+
+            if (nombreSeleccionado) {
+                nombreSeleccionado.textContent = paciente.nombre;
+            }
+
+            if (seleccionado) {
+                seleccionado.style.display = "block";
+            }
+
+            ocultarResultadosPacientes();
+        }
+
+        function limpiarPacienteCita() {
+            const idPaciente = contenidoModalCita.querySelector("#IdPaciente");
+            const buscador = contenidoModalCita.querySelector("#buscadorPaciente");
+            const seleccionado = contenidoModalCita.querySelector("#pacienteSeleccionado");
+
+            if (idPaciente) idPaciente.value = "";
+            if (buscador) {
+                buscador.value = "";
+                buscador.focus();
+            }
+
+            if (seleccionado) {
+                seleccionado.style.display = "none";
+            }
+
+            ocultarResultadosPacientes();
+        }
+
+        function ocultarResultadosPacientes() {
+            const resultados = contenidoModalCita.querySelector("#resultadosPacientes");
+
+            if (resultados) {
+                resultados.style.display = "none";
+                resultados.replaceChildren();
+            }
+        }
+
+        // NOTIFICACIONES
+        function mostrarNotificacionCita(mensaje, exito) {
+            const notificacion = document.getElementById("notificacionCita");
+            const icono = document.getElementById("iconoNotificacionCita");
+            const texto = document.getElementById("mensajeNotificacionCita");
+
+            clearTimeout(temporizadorNotificacionCita);
+
+            texto.textContent = mensaje;
+
+            notificacion.classList.remove("exito", "error");
+            notificacion.classList.add(exito ? "exito" : "error");
+
+            icono.className = exito
+                ? "bi bi-check-circle-fill fs-5"
+                : "bi bi-exclamation-circle-fill fs-5";
+
+            icono.style.color = exito ? "#176B68" : "#DC3545";
+
+            notificacion.style.display = "flex";
+
+            temporizadorNotificacionCita = setTimeout(() => {
+                notificacion.style.display = "none";
+            }, 4000);
+        }
+
+        // CERRAR Y LIMPIAR MODAL
+        modalCitaElemento.addEventListener("hidden.bs.modal", function () {
+            contenidoModalCita.innerHTML = "";
+            clearTimeout(temporizadorBusquedaPaciente);
+            numeroBusquedaPaciente++;
+        });
+    </script>
+}

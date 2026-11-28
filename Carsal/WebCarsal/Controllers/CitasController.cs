@@ -16,14 +16,24 @@ namespace WebCarsal.Controllers
             _context = context;
         }
 
-        // LISTADO
+        // DETECTAR SOLICITUD AJAX
+        private bool EsSolicitudAjax()
+        {
+            return Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+        }
+
+        // LISTADO: MOSTRAR SOLAMENTE LAS CITAS DEL DIA
         public async Task<IActionResult> Index()
         {
+            var hoy = DateTime.Today;
+            var manana = hoy.AddDays(1);
+
             var citas = await _context.Cita
+                .Where(c => c.FechaHora >= hoy && c.FechaHora < manana)
                 .Include(c => c.IdPacienteNavigation)
                 .Include(c => c.IdDoctorNavigation)
                     .ThenInclude(d => d.IdEspecialidadNavigation)
-                .OrderByDescending(c => c.FechaHora)
+                .OrderBy(c => c.FechaHora)
                 .ToListAsync();
 
             return View(citas);
@@ -44,7 +54,7 @@ namespace WebCarsal.Controllers
             if (cita == null)
                 return NotFound();
 
-            return View(cita);
+            return PartialView("Details", cita);
         }
 
         // REGISTRAR CITA
@@ -52,10 +62,13 @@ namespace WebCarsal.Controllers
         public async Task<IActionResult> Create()
         {
             await CargarListas();
-            return View(new CitaFormViewModel
+
+            var modelo = new CitaFormViewModel
             {
                 Fecha = DateTime.Today
-            });
+            };
+
+            return PartialView("Create", modelo);
         }
 
         [HttpPost]
@@ -100,11 +113,12 @@ namespace WebCarsal.Controllers
             if (!ModelState.IsValid)
             {
                 await CargarListas(
-                    modelo.IdPaciente,
                     modelo.IdEspecialidad,
                     modelo.IdDoctor);
 
-                return View(modelo);
+                await CargarPacienteSeleccionado(modelo.IdPaciente);
+
+                return PartialView("Create", modelo);
             }
 
             var cita = new Cita
@@ -119,7 +133,12 @@ namespace WebCarsal.Controllers
             _context.Cita.Add(cita);
             await _context.SaveChangesAsync();
 
-            TempData["Mensaje"] = "Cita registrada correctamente.";
+            string mensaje = "Cita registrada correctamente.";
+
+            if (EsSolicitudAjax())
+                return Json(new { success = true, message = mensaje });
+
+            TempData["Mensaje"] = mensaje;
 
             return RedirectToAction(nameof(Index));
         }
@@ -138,6 +157,13 @@ namespace WebCarsal.Controllers
 
             if (cita.Estado == "Atendida")
             {
+                if (EsSolicitudAjax())
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "No se puede modificar una cita atendida."
+                    });
+
                 TempData["Error"] = "No se puede modificar una cita atendida.";
                 return RedirectToAction(nameof(Index));
             }
@@ -154,12 +180,15 @@ namespace WebCarsal.Controllers
                 Hora = cita.FechaHora.ToString("HH:mm")
             };
 
+            ViewBag.IdCita = cita.Id;
+
             await CargarListas(
-                modelo.IdPaciente,
                 modelo.IdEspecialidad,
                 modelo.IdDoctor);
 
-            return View(modelo);
+            await CargarPacienteSeleccionado(modelo.IdPaciente);
+
+            return PartialView("Edit", modelo);
         }
 
         [HttpPost]
@@ -173,6 +202,13 @@ namespace WebCarsal.Controllers
 
             if (cita.Estado == "Atendida")
             {
+                if (EsSolicitudAjax())
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "No se puede modificar una cita atendida."
+                    });
+
                 TempData["Error"] = "No se puede modificar una cita atendida.";
                 return RedirectToAction(nameof(Index));
             }
@@ -215,12 +251,15 @@ namespace WebCarsal.Controllers
 
             if (!ModelState.IsValid)
             {
+                ViewBag.IdCita = id;
+
                 await CargarListas(
-                    modelo.IdPaciente,
                     modelo.IdEspecialidad,
                     modelo.IdDoctor);
 
-                return View(modelo);
+                await CargarPacienteSeleccionado(modelo.IdPaciente);
+
+                return PartialView("Edit", modelo);
             }
 
             cita.IdPaciente = modelo.IdPaciente;
@@ -231,9 +270,62 @@ namespace WebCarsal.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Mensaje"] = "Cita modificada correctamente.";
+            string mensaje = "Cita modificada correctamente.";
+
+            if (EsSolicitudAjax())
+                return Json(new { success = true, message = mensaje });
+
+            TempData["Mensaje"] = mensaje;
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // BUSCADOR DINAMICO DE PACIENTES
+        [HttpGet]
+        public async Task<IActionResult> BuscarPacientes(string termino)
+        {
+            if (string.IsNullOrWhiteSpace(termino) || termino.Trim().Length < 2)
+                return Json(new List<object>());
+
+            termino = termino.Trim();
+
+            var pacientes = await _context.Paciente
+                .Where(p => p.Estado &&
+                    (p.Ci.Contains(termino) ||
+                     p.Nombres.Contains(termino) ||
+                     (p.PrimerApellido != null && p.PrimerApellido.Contains(termino)) ||
+                     (p.SegundoApellido != null && p.SegundoApellido.Contains(termino))))
+                .OrderBy(p => p.Nombres)
+                .Take(10)
+                .Select(p => new
+                {
+                    id = p.Id,
+                    ci = p.Ci,
+                    nombre = p.Nombres + " " +
+                             (p.PrimerApellido ?? "") + " " +
+                             (p.SegundoApellido ?? "")
+                })
+                .ToListAsync();
+
+            return Json(pacientes);
+        }
+
+        // CARGAR PACIENTE SELECCIONADO
+        private async Task CargarPacienteSeleccionado(int idPaciente)
+        {
+            var paciente = await _context.Paciente
+                .Where(p => p.Id == idPaciente && p.Estado)
+                .Select(p => new
+                {
+                    id = p.Id,
+                    ci = p.Ci,
+                    nombre = p.Nombres + " " +
+                             (p.PrimerApellido ?? "") + " " +
+                             (p.SegundoApellido ?? "")
+                })
+                .FirstOrDefaultAsync();
+
+            ViewBag.PacienteSeleccionado = paciente;
         }
 
         // OBTENER DOCTORES SEGUN ESPECIALIDAD
@@ -295,24 +387,11 @@ namespace WebCarsal.Controllers
             return Json(horarios);
         }
 
-        // CARGAR LISTAS PARA LOS FORMULARIOS
+        // CARGAR ESPECIALIDADES Y DOCTORES
         private async Task CargarListas(
-            int? idPaciente = null,
             int? idEspecialidad = null,
             int? idDoctor = null)
         {
-            var pacientes = await _context.Paciente
-                .Where(p => p.Estado)
-                .OrderBy(p => p.Nombres)
-                .Select(p => new
-                {
-                    p.Id,
-                    Nombre = p.Nombres + " " +
-                             (p.PrimerApellido ?? "") + " " +
-                             (p.SegundoApellido ?? "")
-                })
-                .ToListAsync();
-
             var especialidades = await _context.Especialidad
                 .Where(e => e.Estado)
                 .OrderBy(e => e.Nombre)
@@ -323,15 +402,13 @@ namespace WebCarsal.Controllers
                             (!idEspecialidad.HasValue ||
                              d.IdEspecialidad == idEspecialidad.Value))
                 .OrderBy(d => d.Apellidos)
+                .ThenBy(d => d.Nombres)
                 .Select(d => new
                 {
                     d.Id,
                     Nombre = d.Nombres + " " + d.Apellidos
                 })
                 .ToListAsync();
-
-            ViewBag.Pacientes = new SelectList(
-                pacientes, "Id", "Nombre", idPaciente);
 
             ViewBag.Especialidades = new SelectList(
                 especialidades, "Id", "Nombre", idEspecialidad);

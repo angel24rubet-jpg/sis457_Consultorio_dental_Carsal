@@ -1,87 +1,120 @@
 @model WebCarsal.Models.Especialidad
 
-@{
-    ViewData["Title"] = "Details";
-}
-
-<h1>Details</h1>
-
-<div>
-    <h4>Especialidad</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Descripcion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Descripcion)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Estado)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Estado)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdUsuarioRegistro)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdUsuarioRegistro)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FechaRegistro)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FechaRegistro)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdUsuarioModificacion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdUsuarioModificacion)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FechaModificacion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FechaModificacion)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Doctor)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Doctor)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdUsuarioModificacionNavigation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdUsuarioModificacionNavigation)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdUsuarioRegistroNavigation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdUsuarioRegistroNavigation)
-        </dd>
-    </dl>
+<div class="modal-header" style="background-color: #D9F3F0; border-bottom: 1px solid #C5E5E1;">
+    <div>
+        <h5 class="modal-title" style="color: #164B50; font-weight: 700;">
+            Detalles de la especialidad
+        </h5>
+        <small style="color: #527477;">Información registrada de la especialidad</small>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="modal-body" style="background-color: #FFFFFF;">
+    <div class="p-3 rounded-3" style="background-color: #F3F6F7;">
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Código
+            </label>
+            <div class="form-control bg-white">
+                @Model.Id
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Nombre de la especialidad
+            </label>
+            <div class="form-control bg-white">
+                @Model.Nombre
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Descripción
+            </label>
+            <div class="form-control bg-white" style="min-height: 70px; height: auto; white-space: pre-wrap;">
+                @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" style="color: #164B50;">
+                Estado
+            </label>
+            <div>
+                @if (Model.Estado)
+                {
+                    <span class="badge rounded-pill px-3 py-2" style="background-color: #D9F3F0; color: #176B68;">
+                        Activo
+                    </span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill px-3 py-2 bg-secondary">
+                        Inactivo
+                    </span>
+                }
+            </div>
+        </div>
+
+        <hr style="border-color: #D6E3E2;" />
+
+        <h6 class="fw-bold mb-3" style="color: #176B68;">
+            Información de registro
+        </h6>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" style="color: #164B50;">
+                    Usuario de registro
+                </label>
+                <div class="form-control bg-white">
+                    @(Model.IdUsuarioRegistro?.ToString() ?? "No registrado")
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" style="color: #164B50;">
+                    Fecha de registro
+                </label>
+                <div class="form-control bg-white">
+                    @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                </div>
+            </div>
+        </div>
+
+        <h6 class="fw-bold mb-3 mt-2" style="color: #176B68;">
+            Información de modificación
+        </h6>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" style="color: #164B50;">
+                    Usuario de modificación
+                </label>
+                <div class="form-control bg-white">
+                    @(Model.IdUsuarioModificacion?.ToString() ?? "Sin modificaciones")
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" style="color: #164B50;">
+                    Fecha de modificación
+                </label>
+                <div class="form-control bg-white">
+                    @(Model.FechaModificacion?.ToString("dd/MM/yyyy HH:mm") ?? "Sin modificaciones")
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="modal-footer" style="background-color: #FFFFFF; border-top: 1px solid #E5EEEE;">
+    <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">
+        Cerrar
+    </button>
 </div>
