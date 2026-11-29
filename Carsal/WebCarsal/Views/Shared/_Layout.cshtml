@@ -7,141 +7,296 @@
 
     <title>@ViewData["Title"] - Carsal</title>
 
-    <!-- Bootstrap -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-
-    <!-- Estilos del proyecto -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WebCarsal.styles.css" asp-append-version="true" />
 
+    <style>
+        :root {
+            --carsal-petroleo: #003B46;
+            --carsal-oscuro: #123C46;
+            --carsal-verde: #176B68;
+            --carsal-turquesa: #20B8B0;
+            --carsal-claro: #D9F3F0;
+            --carsal-texto: #263F42;
+            --carsal-borde: #E5EEEE;
+            --carsal-fondo: #F3F6F7;
+        }
+
+        body {
+            background: var(--carsal-fondo);
+            color: var(--carsal-texto);
+        }
+
+        .app-container {
+            min-height: 100vh;
+        }
+
+        /* PANEL LATERAL */
+
+        .sidebar {
+            background: linear-gradient(180deg, #003B46 0%, #123C46 100%);
+            color: #FFFFFF;
+            border-right: none;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22px 15px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            min-height: 175px;
+        }
+
+            .sidebar-brand img {
+                display: block;
+                width: 100%;
+                max-width: 205px;
+                height: auto;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+
+        .sidebar-section {
+            color: #8EDBD5;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            padding: 24px 22px 12px;
+        }
+
+        .sidebar-menu {
+            padding: 0 12px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #D7E8E8;
+            text-decoration: none;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            font-size: .94rem;
+            font-weight: 500;
+            transition: all .2s ease;
+        }
+
+            .menu-link:hover {
+                background: rgba(32,184,176,.15);
+                color: #FFFFFF;
+                transform: translateX(3px);
+            }
+
+            .menu-link.active {
+                background: #176B68;
+                color: #FFFFFF;
+                font-weight: 600;
+                box-shadow: 0 3px 10px rgba(0,0,0,.12);
+            }
+
+        .menu-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 23px;
+            font-size: 1.1rem;
+            color: #75D6CF;
+        }
+
+        .menu-link.active .menu-icon {
+            color: #FFFFFF;
+        }
+
+        .sidebar-footer {
+            color: #B8D4D5;
+            border-top: 1px solid rgba(255,255,255,.12);
+            padding: 17px 18px;
+            font-size: .8rem;
+        }
+
+            .sidebar-footer div {
+                margin-bottom: 7px;
+            }
+
+            .sidebar-footer i {
+                color: #20B8B0;
+                margin-right: 6px;
+            }
+
+            .sidebar-footer small {
+                color: #8FB4B7;
+            }
+
+        /* PANEL SUPERIOR */
+
+        .topbar {
+            min-height: 88px;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--carsal-borde);
+            box-shadow: 0 2px 8px rgba(18,60,70,.04);
+            padding: 15px 28px;
+        }
+
+        .topbar-title h6 {
+            color: var(--carsal-petroleo);
+            font-size: 1.4rem;
+            font-weight: 750;
+            margin-bottom: 4px;
+        }
+
+        .topbar-title small {
+            color: #718589;
+            font-size: .88rem;
+        }
+
+        /* CONTENIDO */
+
+        .content-area {
+            padding: 25px;
+            background: var(--carsal-fondo);
+            min-height: calc(100vh - 145px);
+        }
+
+        .main-footer {
+            background: #FFFFFF;
+            border-top: 1px solid var(--carsal-borde);
+            color: #718589;
+            padding: 15px 25px;
+            font-size: .82rem;
+        }
+
+            .main-footer i {
+                color: var(--carsal-verde);
+                margin-right: 5px;
+            }
+
+        /* RESPONSIVE */
+
+        @@media (max-width: 768px) {
+            .sidebar-brand
+
+        {
+            min-height: 120px;
+            padding: 15px 10px;
+        }
+
+        .sidebar-brand img {
+            max-width: 155px;
+        }
+
+        .topbar {
+            padding: 13px 16px;
+        }
+
+        .topbar-title h6 {
+            font-size: 1.15rem;
+        }
+
+        .content-area {
+            padding: 15px;
+        }
+
+        .main-footer {
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        }</style>
 </head>
 
 <body>
 
     <div class="app-container">
 
-        <!-- ================= MENU LATERAL ================= -->
+        <!-- MENU LATERAL -->
         <aside class="sidebar">
 
-            <!-- LOGOTIPO -->
+            <!-- LOGO CARSAL -->
             <div class="sidebar-brand">
-                <div class="brand-icon">
-                    <i class="bi bi-heart-pulse-fill"></i>
-                </div>
-
-                <div>
-                    <h4>CARSAL</h4>
-                    <small>Clínica Dental</small>
-                </div>
+                <img src="~/images/logo-carsal.png"
+                     alt="Consultorio Dental Carsal" />
             </div>
 
-            <!-- TITULO DEL MENU -->
             <div class="sidebar-section">
                 MENÚ PRINCIPAL
             </div>
 
-            <!-- OPCIONES DEL MENU -->
             <nav class="sidebar-menu">
 
                 <!-- INICIO -->
                 <a asp-controller="Home" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-house-door-fill"></i>
                     </span>
-
                     <span>Inicio</span>
                 </a>
 
                 <!-- PACIENTES -->
                 <a asp-controller="Pacientes" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pacientes" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-people-fill"></i>
                     </span>
-
                     <span>Pacientes</span>
                 </a>
 
                 <!-- DOCTORES -->
                 <a asp-controller="Doctores" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctores" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-person-badge-fill"></i>
                     </span>
-
                     <span>Doctores</span>
                 </a>
 
                 <!-- ESPECIALIDADES -->
                 <a asp-controller="Especialidades" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Especialidades" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-grid-fill"></i>
                     </span>
-
                     <span>Especialidades</span>
                 </a>
 
                 <!-- CITAS -->
                 <a asp-controller="Citas" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Citas" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-calendar2-check-fill"></i>
                     </span>
-
                     <span>Citas</span>
                 </a>
 
                 <!-- HISTORIAL CLINICO -->
                 <a asp-controller="HistorialClinico" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "HistorialClinico" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-clipboard2-pulse-fill"></i>
                     </span>
-
                     <span>Historial clínico</span>
-                </a>
-
-                <!-- SERVICIOS -->
-                <a asp-controller="Servicios" asp-action="Index"
-                   class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Servicios" ? "active" : "")">
-
-                    <span class="menu-icon">
-                        <i class="bi bi-heart-pulse-fill"></i>
-                    </span>
-
-                    <span>Servicios</span>
                 </a>
 
                 <!-- PAGOS -->
                 <a asp-controller="Pagos" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pagos" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-cash-coin"></i>
                     </span>
-
                     <span>Pagos</span>
                 </a>
 
                 <!-- USUARIOS -->
                 <a asp-controller="Usuarios" asp-action="Index"
                    class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Usuarios" ? "active" : "")">
-
                     <span class="menu-icon">
                         <i class="bi bi-person-gear"></i>
                     </span>
-
                     <span>Usuarios</span>
                 </a>
 
@@ -153,14 +308,12 @@
                     <i class="bi bi-shield-check"></i>
                     Sistema de gestión dental
                 </div>
-
                 <small>Carsal © 2026</small>
             </div>
 
         </aside>
 
-
-        <!-- ================= AREA PRINCIPAL ================= -->
+        <!-- AREA PRINCIPAL -->
         <div class="main-area">
 
             <!-- BARRA SUPERIOR -->
@@ -171,17 +324,14 @@
                     <small>Administración de la clínica dental</small>
                 </div>
 
-                <!-- INFORMACION DEL USUARIO + CERRAR SESION -->
                 @await Html.PartialAsync("_LogoutPartial")
 
             </header>
 
-
-            <!-- CONTENIDO DE CADA MODULO -->
+            <!-- CONTENIDO -->
             <main class="content-area">
                 @RenderBody()
             </main>
-
 
             <!-- PIE DE PAGINA -->
             <footer class="main-footer">
@@ -196,7 +346,6 @@
         </div>
 
     </div>
-
 
     <!-- SCRIPTS -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
