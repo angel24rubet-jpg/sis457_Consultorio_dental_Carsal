@@ -282,7 +282,23 @@ namespace CpCarsal
                 cboSexo.SelectedIndex = cboSexo.Items.IndexOf(sexo);
 
                 object fecha = fila.Cells["FechaNacimiento"].Value;
-                dtpFechaNacimiento.Value = fecha is DateTime ? (DateTime)fecha : DateTime.Today;
+                if (fecha is DateTime)
+                {
+                    DateTime fechaPaciente = (DateTime)fecha;
+
+                    // Si la fecha guardada es más reciente que lo permitido, usar el máximo permitido
+                    dtpFechaNacimiento.Value = fechaPaciente > dtpFechaNacimiento.MaxDate
+                        ? dtpFechaNacimiento.MaxDate
+                        : fechaPaciente;
+
+                    dtpFechaNacimiento.CustomFormat = "dd/MM/yyyy";
+                }
+                else
+                {
+                    // Paciente sin fecha: se deja en blanco para que la elija
+                    dtpFechaNacimiento.Value = dtpFechaNacimiento.MaxDate;
+                    dtpFechaNacimiento.CustomFormat = " ";
+                }
 
                 modoEdicion = true;
                 btnModificar.Text = "GUARDAR CAMBIOS";

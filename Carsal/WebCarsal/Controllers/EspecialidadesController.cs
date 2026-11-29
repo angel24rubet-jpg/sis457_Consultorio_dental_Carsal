@@ -1,13 +1,14 @@
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebCarsal.Models;
 
 namespace WebCarsal.Controllers
 {
+    [Authorize]
     public class EspecialidadesController : Controller
     {
         private readonly CarsalContext _context;

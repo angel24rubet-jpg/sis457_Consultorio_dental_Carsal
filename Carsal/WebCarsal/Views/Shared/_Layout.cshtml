@@ -171,21 +171,8 @@
                     <small>Administración de la clínica dental</small>
                 </div>
 
-                <!-- INFORMACION DEL USUARIO -->
-                <div class="topbar-user">
-
-                    <div class="user-avatar">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
-
-                    <div class="user-information">
-                        <span class="user-name">Usuario</span>
-                        <small>Panel administrativo</small>
-                    </div>
-
-                    <i class="bi bi-chevron-down user-arrow"></i>
-
-                </div>
+                <!-- INFORMACION DEL USUARIO + CERRAR SESION -->
+                @await Html.PartialAsync("_LogoutPartial")
 
             </header>
 

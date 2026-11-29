@@ -1,0 +1,22 @@
+﻿@* Usuario conectado y botón para cerrar sesión (va en la barra superior) *@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="topbar-user">
+
+        <div class="user-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div class="user-information">
+            <span class="user-name">@(User.FindFirst("NombreCompleto")?.Value ?? User.Identity.Name)</span>
+            <small>@(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</small>
+        </div>
+
+        <form asp-controller="Account" asp-action="Logout" method="post" class="ms-2">
+            <button type="submit" class="btn btn-sm btn-outline-danger" title="Cerrar sesión">
+                <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+        </form>
+
+    </div>
+}

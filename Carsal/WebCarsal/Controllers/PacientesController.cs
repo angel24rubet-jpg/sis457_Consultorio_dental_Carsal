@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using WebCarsal.Models;
 
 namespace WebCarsal.Controllers
 {
+    [Authorize]
     public class PacientesController : Controller
     {
         private readonly CarsalContext _context;

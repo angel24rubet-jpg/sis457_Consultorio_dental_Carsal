@@ -1,4 +1,4 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +7,7 @@ using WebCarsal.Models;
 
 namespace WebCarsal.Controllers
 {
+    [Authorize]
     public class CitasController : Controller
     {
         private readonly CarsalContext _context;

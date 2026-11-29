@@ -1,8 +1,9 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebCarsal.Models;
 
+[Authorize]
 public class DetallePagosController : Controller
 {
     private readonly CarsalContext _context;
