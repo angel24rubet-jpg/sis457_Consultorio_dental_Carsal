@@ -19,15 +19,21 @@ namespace WebCarsal.Models
         [Display(Name = "Método de pago")]
         public string MetodoPago { get; set; } = string.Empty;
 
-        [Range(0, double.MaxValue)]
+        [Range(0, double.MaxValue,
+            ErrorMessage = "El efectivo recibido no puede ser negativo.")]
         [Display(Name = "Efectivo recibido")]
         public decimal EfectivoRecibido { get; set; }
 
+        [Display(Name = "Monto final a cobrar")]
+        public decimal MontoFinal { get; set; }
+
         public List<DetallePagoFormViewModel> Detalles { get; set; } = new();
 
+        // Total calculado de los servicios
         public decimal Total => Detalles.Sum(d => d.Subtotal);
 
-        public decimal Cambio => Math.Max(0, EfectivoRecibido - Total);
+        // Cambio calculado sobre el monto final
+        public decimal Cambio => Math.Max(0, EfectivoRecibido - MontoFinal);
     }
 
     public class DetallePagoFormViewModel
@@ -38,7 +44,8 @@ namespace WebCarsal.Models
 
         public decimal PrecioUnitario { get; set; }
 
-        [Range(1, 100, ErrorMessage = "La cantidad debe ser mayor a cero.")]
+        [Range(1, 100,
+            ErrorMessage = "La cantidad debe ser mayor a cero.")]
         public int Cantidad { get; set; } = 1;
 
         public decimal Subtotal => PrecioUnitario * Cantidad;

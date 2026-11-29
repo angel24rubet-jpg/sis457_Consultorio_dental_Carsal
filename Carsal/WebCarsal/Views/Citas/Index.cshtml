@@ -470,13 +470,16 @@
             // CARGAR DOCTORES POR ESPECIALIDAD
             if (especialidad && doctor) {
                 especialidad.addEventListener("change", async function () {
-                    doctor.innerHTML = '<option value="">Seleccione un doctor</option>';
+                    doctor.innerHTML = '<option value="">Cargando doctores...</option>';
+                    doctor.disabled = true;
 
                     if (hora) {
                         hora.innerHTML = '<option value="">Primero seleccione doctor y fecha</option>';
                     }
 
                     if (!this.value) {
+                        doctor.innerHTML = '<option value="">Seleccione primero una especialidad</option>';
+                        doctor.disabled = false;
                         return;
                     }
 
@@ -491,14 +494,39 @@
 
                         const doctores = await respuesta.json();
 
+                        doctor.replaceChildren();
+
+                        if (!doctores || doctores.length === 0) {
+                            doctor.innerHTML = '<option value="">No hay doctores para esta especialidad</option>';
+                            doctor.disabled = true;
+                            return;
+                        }
+
+                        const opcionInicial = document.createElement("option");
+                        opcionInicial.value = "";
+                        opcionInicial.textContent = "Seleccione un doctor";
+                        doctor.appendChild(opcionInicial);
+
                         doctores.forEach(item => {
                             const opcion = document.createElement("option");
                             opcion.value = item.id;
                             opcion.textContent = item.nombre;
                             doctor.appendChild(opcion);
                         });
+
+                        doctor.disabled = false;
+
+                        // Si solo existe un doctor, seleccionarlo automaticamente
+                        if (doctores.length === 1) {
+                            doctor.value = String(doctores[0].id);
+
+                            // Al seleccionar el doctor, cargar sus horarios disponibles
+                            doctor.dispatchEvent(new Event("change", { bubbles: true }));
+                        }
                     }
                     catch {
+                        doctor.innerHTML = '<option value="">Error al cargar doctores</option>';
+                        doctor.disabled = false;
                         mostrarNotificacionCita("No se pudieron cargar los doctores.", false);
                     }
                 });

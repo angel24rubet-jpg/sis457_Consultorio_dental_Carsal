@@ -4,71 +4,206 @@
     ViewData["Title"] = "Editar usuario";
 }
 
-<div class="container-fluid">
-    <div class="mb-4">
+<style>
+    .usuario-container {
+        color: #263F42;
+    }
+
+    .usuario-header h2 {
+        color: #123C46;
+        font-weight: 700;
+    }
+
+    .usuario-header p {
+        color: #718589;
+    }
+
+    .usuario-card {
+        border: 1px solid #E5EEEE;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(18, 60, 70, 0.06);
+    }
+
+        .usuario-card .card-body {
+            padding: 28px;
+        }
+
+        .usuario-card .form-label {
+            color: #164B50;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .usuario-card .form-control,
+        .usuario-card .form-select {
+            border: 1px solid #D6E3E2;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #263F42;
+        }
+
+            .usuario-card .form-control:focus,
+            .usuario-card .form-select:focus {
+                border-color: #20B8B0;
+                box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.15);
+            }
+
+        .usuario-card hr {
+            border-color: #E5EEEE;
+            margin: 24px 0;
+        }
+
+    .btn-guardar {
+        background-color: #176B68;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 18px;
+    }
+
+        .btn-guardar:hover {
+            background-color: #123C46;
+            color: white;
+        }
+
+    .btn-cancelar {
+        background-color: #F3F6F7;
+        color: #164B50;
+        border: 1px solid #D6E3E2;
+        border-radius: 8px;
+        padding: 10px 18px;
+    }
+
+        .btn-cancelar:hover {
+            background-color: #D9F3F0;
+            color: #123C46;
+        }
+
+    .campo-ayuda {
+        color: #718589;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="container-fluid usuario-container">
+
+    <div class="mb-4 usuario-header">
         <h2>Editar usuario</h2>
-        <p class="text-muted">Modifique los datos de la cuenta.</p>
+        <p class="mb-0">Modifique los datos de la cuenta del sistema.</p>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card usuario-card">
         <div class="card-body">
+
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                 @Html.AntiForgeryToken()
 
                 <input type="hidden" asp-for="Id" />
 
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
 
                 <div class="row">
+
                     <div class="col-md-6 mb-3">
                         <label asp-for="NombreUsuario" class="form-label"></label>
-                        <input asp-for="NombreUsuario" class="form-control" />
-                        <span asp-validation-for="NombreUsuario" class="text-danger"></span>
+
+                        <input asp-for="NombreUsuario"
+                               class="form-control"
+                               placeholder="Ingrese el nombre de usuario"
+                               autocomplete="username" />
+
+                        <span asp-validation-for="NombreUsuario"
+                              class="text-danger">
+                        </span>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Clave" class="form-label">
                             Nueva contraseña
                         </label>
-                        <input asp-for="Clave" type="password" class="form-control"
-                               placeholder="Dejar vacío para conservar la actual" />
-                        <span asp-validation-for="Clave" class="text-danger"></span>
+
+                        <input asp-for="Clave"
+                               type="password"
+                               class="form-control"
+                               placeholder="Dejar vacío para conservar la actual"
+                               autocomplete="new-password" />
+
+                        <span asp-validation-for="Clave"
+                              class="text-danger">
+                        </span>
+
+                        <div class="campo-ayuda">
+                            Solo complete este campo si desea cambiar la contraseña.
+                        </div>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Rol" class="form-label"></label>
-                        <select asp-for="Rol" class="form-select" id="Rol">
+
+                        <select asp-for="Rol"
+                                class="form-select"
+                                id="Rol">
+
                             <option value="">Seleccione un rol</option>
                             <option value="Administrador">Administrador</option>
                             <option value="Doctor">Doctor</option>
+
                         </select>
-                        <span asp-validation-for="Rol" class="text-danger"></span>
+
+                        <span asp-validation-for="Rol"
+                              class="text-danger">
+                        </span>
                     </div>
 
-                    <div class="col-md-6 mb-3" id="contenedorDoctor">
+                    <div class="col-md-6 mb-3"
+                         id="contenedorDoctor">
+
                         <label asp-for="IdDoctor" class="form-label"></label>
-                        <select asp-for="IdDoctor" class="form-select"
-                                asp-items="ViewBag.Doctores">
+
+                        <select asp-for="IdDoctor"
+                                class="form-select"
+                                asp-items="ViewBag.Doctores"
+                                id="IdDoctor">
+
                             <option value="">Seleccione un doctor</option>
+
                         </select>
-                        <span asp-validation-for="IdDoctor" class="text-danger"></span>
+
+                        <span asp-validation-for="IdDoctor"
+                              class="text-danger">
+                        </span>
+
+                        <div class="campo-ayuda">
+                            Seleccione el doctor asociado a esta cuenta.
+                        </div>
                     </div>
+
                 </div>
 
                 <hr />
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Guardar cambios
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="submit" class="btn btn-guardar">
+                        <i class="bi bi-save me-1"></i>
+                        Guardar cambios
                     </button>
 
-                    <a asp-action="Index" class="btn btn-secondary">
+                    <a asp-action="Index" class="btn btn-cancelar">
+                        <i class="bi bi-arrow-left me-1"></i>
                         Cancelar
                     </a>
+
                 </div>
+
             </form>
+
         </div>
     </div>
+
 </div>
 
 @section Scripts {

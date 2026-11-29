@@ -4,14 +4,102 @@
     ViewData["Title"] = "Editar historial clínico";
 }
 
-<div class="container-fluid">
+<style>
+    .historial-container {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .historial-titulo {
+        color: #123C46;
+        font-weight: 700;
+    }
+
+    .historial-subtitulo {
+        color: #6B7C80;
+    }
+
+    .historial-card {
+        border: 1px solid #E5EEEE;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .historial-card .card-body {
+            padding: 28px;
+        }
+
+        .historial-card .form-label {
+            color: #263F42;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .historial-card .form-control {
+            border: 1px solid #D6E3E2;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+            .historial-card .form-control:focus {
+                border-color: #20B8B0;
+                box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.15);
+            }
+
+            .historial-card .form-control[readonly] {
+                background-color: #F3F6F7;
+                color: #52666A;
+            }
+
+    .btn-guardar {
+        background-color: #176B68;
+        border-color: #176B68;
+        color: white;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-weight: 600;
+    }
+
+        .btn-guardar:hover {
+            background-color: #123C46;
+            border-color: #123C46;
+            color: white;
+        }
+
+    .btn-cancelar {
+        background-color: #F3F6F7;
+        border: 1px solid #D6E3E2;
+        color: #263F42;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-weight: 600;
+    }
+
+        .btn-cancelar:hover {
+            background-color: #E5EEEE;
+            color: #123C46;
+        }
+
+    .historial-separador {
+        border-top: 1px solid #E5EEEE;
+        margin: 22px 0;
+    }
+</style>
+
+<div class="container-fluid historial-container">
+
     <div class="mb-4">
-        <h2><i class="bi bi-pencil-square"></i> Editar historial clínico</h2>
-        <p class="text-muted">Modifique la información de la atención registrada.</p>
+        <h2 class="historial-titulo">
+            <i class="bi bi-pencil-square"></i> Editar historial clínico
+        </h2>
+        <p class="historial-subtitulo mb-0">
+            Modifique la información de la atención registrada.
+        </p>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+    <div class="card shadow-sm historial-card">
+        <div class="card-body">
+
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                 @Html.AntiForgeryToken()
 
@@ -21,6 +109,10 @@
                 <input type="hidden" asp-for="Ci" />
 
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <h5 class="historial-titulo mb-3">
+                    <i class="bi bi-person-vcard"></i> Datos de la atención
+                </h5>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
@@ -35,30 +127,51 @@
                     </div>
                 </div>
 
+                <div class="historial-separador"></div>
+
+                <h5 class="historial-titulo mb-3">
+                    <i class="bi bi-clipboard2-pulse"></i> Información clínica
+                </h5>
+
                 <div class="mb-3">
                     <label asp-for="Diagnostico" class="form-label"></label>
-                    <textarea asp-for="Diagnostico" class="form-control" rows="4"></textarea>
+                    <textarea asp-for="Diagnostico"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Ingrese el diagnóstico del paciente..."></textarea>
                     <span asp-validation-for="Diagnostico" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Tratamiento" class="form-label"></label>
-                    <textarea asp-for="Tratamiento" class="form-control" rows="4"></textarea>
+                    <textarea asp-for="Tratamiento"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Describa el tratamiento indicado..."></textarea>
                     <span asp-validation-for="Tratamiento" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Observaciones" class="form-label"></label>
-                    <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+                    <textarea asp-for="Observaciones"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Agregue observaciones adicionales (opcional)..."></textarea>
                 </div>
 
-                <div class="d-flex gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary">
+                <div class="historial-separador"></div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-cancelar">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-guardar">
                         <i class="bi bi-save"></i> Guardar cambios
                     </button>
-                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
                 </div>
             </form>
+
         </div>
     </div>
 </div>

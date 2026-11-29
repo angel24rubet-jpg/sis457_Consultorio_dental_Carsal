@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,16 +16,34 @@ namespace WebCarsal.Controllers
             _context = context;
         }
 
-        // LISTADO DE PAGOS
-        public async Task<IActionResult> Index()
+        // LISTADO DE PAGOS Y BUSCADOR POR PACIENTE
+        public async Task<IActionResult> Index(string? busqueda)
         {
-            var pagos = await _context.Pago
+            var consulta = _context.Pago
+                .AsNoTracking()
                 .Include(p => p.IdCitaNavigation)
                     .ThenInclude(c => c.IdPacienteNavigation)
                 .Include(p => p.DetallePago)
                     .ThenInclude(d => d.IdServicioNavigation)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(busqueda))
+            {
+                busqueda = busqueda.Trim();
+
+                consulta = consulta.Where(p =>
+                    p.IdCitaNavigation.IdPacienteNavigation.Ci.Contains(busqueda) ||
+                    p.IdCitaNavigation.IdPacienteNavigation.Nombres.Contains(busqueda) ||
+                    (p.IdCitaNavigation.IdPacienteNavigation.PrimerApellido ?? "").Contains(busqueda) ||
+                    (p.IdCitaNavigation.IdPacienteNavigation.SegundoApellido ?? "").Contains(busqueda)
+                );
+            }
+
+            var pagos = await consulta
                 .OrderByDescending(p => p.FechaPago)
                 .ToListAsync();
+
+            ViewBag.Busqueda = busqueda;
 
             return View(pagos);
         }
@@ -57,7 +76,7 @@ namespace WebCarsal.Controllers
             return View(new PagoFormViewModel());
         }
 
-        // BUSCAR PACIENTE Y SUS CITAS ATENDIDAS
+        // BUSCAR PACIENTE, CITAS ATENDIDAS E HISTORIAL CLINICO
         [HttpGet]
         public async Task<IActionResult> BuscarPaciente(string ci)
         {
@@ -97,16 +116,30 @@ namespace WebCarsal.Controllers
                     id = c.Id,
                     fecha = c.FechaHora.ToString("dd/MM/yyyy"),
                     hora = c.FechaHora.ToString("HH:mm"),
+
                     doctor = c.IdDoctorNavigation.Nombres + " " +
                              c.IdDoctorNavigation.Apellidos,
+
                     especialidad = c.IdDoctorNavigation
-                        .IdEspecialidadNavigation.Nombre
+                        .IdEspecialidadNavigation.Nombre,
+
+                    // HISTORIAL CLINICO ASOCIADO A LA CITA
+                    historial = c.HistorialClinico
+                        .OrderByDescending(h => h.FechaAtencion)
+                        .Select(h => new
+                        {
+                            diagnostico = h.Diagnostico,
+                            tratamiento = h.Tratamiento,
+                            observaciones = h.Observaciones
+                        })
+                        .FirstOrDefault()
                 })
                 .ToListAsync();
 
             return Json(new
             {
                 encontrado = true,
+
                 paciente = new
                 {
                     id = paciente.Id,
@@ -115,9 +148,11 @@ namespace WebCarsal.Controllers
                              (paciente.PrimerApellido ?? "") + " " +
                              (paciente.SegundoApellido ?? "")
                 },
+
                 citas,
+
                 mensaje = citas.Count == 0
-                    ? "El paciente no tiene citas atendidas."
+                    ? "El paciente no tiene citas atendidas pendientes de pago."
                     : "Seleccione la cita que desea cobrar."
             });
         }
@@ -155,19 +190,28 @@ namespace WebCarsal.Controllers
             if (modelo.MetodoPago != "Efectivo" && modelo.MetodoPago != "QR")
                 ModelState.AddModelError("MetodoPago", "Seleccione Efectivo o QR.");
 
+            if (modelo.MontoFinal <= 0)
+                ModelState.AddModelError("MontoFinal", "El monto final debe ser mayor a cero.");
+
             if (modelo.Detalles != null)
             {
                 foreach (var detalle in modelo.Detalles)
                 {
-                    if (detalle.Cantidad < 1)
-                        ModelState.AddModelError("Detalles", "La cantidad debe ser mayor a cero.");
+                    if (detalle.Cantidad < 1 || detalle.Cantidad > 100)
+                    {
+                        ModelState.AddModelError(
+                            "Detalles",
+                            "La cantidad debe estar entre 1 y 100.");
+                    }
                 }
 
                 if (modelo.Detalles
                     .GroupBy(d => d.IdServicio)
                     .Any(g => g.Count() > 1))
                 {
-                    ModelState.AddModelError("Detalles", "No agregue el mismo servicio más de una vez.");
+                    ModelState.AddModelError(
+                        "Detalles",
+                        "No agregue el mismo servicio más de una vez.");
                 }
             }
 
@@ -177,17 +221,24 @@ namespace WebCarsal.Controllers
             if (modelo.IdCita.HasValue)
             {
                 cita = await _context.Cita
-                    .Include(c => c.IdPacienteNavigation)
                     .FirstOrDefaultAsync(c =>
                         c.Id == modelo.IdCita.Value &&
                         c.IdPaciente == modelo.IdPaciente &&
                         c.Estado == "Atendida");
 
                 if (cita == null)
-                    ModelState.AddModelError("IdCita", "La cita no existe o no está atendida.");
+                {
+                    ModelState.AddModelError(
+                        "IdCita",
+                        "La cita no existe o no está atendida.");
+                }
                 else if (await _context.Pago.AnyAsync(p =>
-             p.IdCita == cita.Id && p.Estado == "Pagado"))
-                    ModelState.AddModelError("IdCita", "Esta cita ya fue pagada.");
+                    p.IdCita == cita.Id && p.Estado == "Pagado"))
+                {
+                    ModelState.AddModelError(
+                        "IdCita",
+                        "Esta cita ya fue pagada.");
+                }
             }
 
             if (modelo.Detalles != null && modelo.Detalles.Any())
@@ -202,29 +253,20 @@ namespace WebCarsal.Controllers
                     .ToListAsync();
 
                 if (servicios.Count != idsServicios.Count)
-                    ModelState.AddModelError("Detalles", "Uno o más servicios no están disponibles.");
-            }
-
-            decimal total = 0;
-
-            if (servicios.Count > 0 && modelo.Detalles != null)
-            {
-                foreach (var detalle in modelo.Detalles)
                 {
-                    var servicio = servicios.FirstOrDefault(s =>
-                        s.Id == detalle.IdServicio);
-
-                    if (servicio != null)
-                        total += servicio.Precio * detalle.Cantidad;
+                    ModelState.AddModelError(
+                        "Detalles",
+                        "Uno o más servicios no están disponibles.");
                 }
             }
 
+            // VALIDAR EL EFECTIVO CONTRA EL MONTO FINAL
             if (modelo.MetodoPago == "Efectivo" &&
-                modelo.EfectivoRecibido < total)
+                modelo.EfectivoRecibido < modelo.MontoFinal)
             {
                 ModelState.AddModelError(
                     "EfectivoRecibido",
-                    "El efectivo recibido no puede ser menor al total.");
+                    "El efectivo recibido no puede ser menor al monto final.");
             }
 
             if (!ModelState.IsValid)
@@ -235,11 +277,12 @@ namespace WebCarsal.Controllers
 
             try
             {
+                // GUARDAR EL MONTO FINAL MODIFICADO
                 var pago = new Pago
                 {
                     IdCita = cita!.Id,
                     FechaPago = DateTime.Now,
-                    Monto = total,
+                    Monto = modelo.MontoFinal,
                     MetodoPago = modelo.MetodoPago,
                     Concepto = "Pago de servicios odontológicos",
                     Estado = "Pagado"
@@ -249,6 +292,7 @@ namespace WebCarsal.Controllers
 
                 await _context.SaveChangesAsync();
 
+                // GUARDAR LOS SERVICIOS CON SUS PRECIOS ORIGINALES
                 foreach (var detalle in modelo.Detalles)
                 {
                     var servicio = servicios.First(s =>
@@ -272,10 +316,12 @@ namespace WebCarsal.Controllers
                 TempData["Mensaje"] =
                     "Pago registrado correctamente. Estado: Pagado.";
 
-                TempData["TotalPago"] = total.ToString("0.00");
+                TempData["TotalPago"] =
+                    modelo.MontoFinal.ToString("0.00");
+
                 TempData["Cambio"] =
                     modelo.MetodoPago == "Efectivo"
-                        ? (modelo.EfectivoRecibido - total).ToString("0.00")
+                        ? (modelo.EfectivoRecibido - modelo.MontoFinal).ToString("0.00")
                         : "0.00";
 
                 return RedirectToAction(nameof(Index));

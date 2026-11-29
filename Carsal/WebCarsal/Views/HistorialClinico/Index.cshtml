@@ -4,75 +4,509 @@
     ViewData["Title"] = "Historial clínico";
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<style>
+    .historial-page {
+        color: #263F42;
+    }
+
+        .historial-page h2 {
+            color: #164B50;
+            font-weight: 700;
+        }
+
+        .historial-page .subtitulo {
+            color: #718589;
+        }
+
+    .historial-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .historial-card .card-header {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #E5EEEE;
+        }
+
+    .tabla-historial {
+        margin-bottom: 0;
+    }
+
+        .tabla-historial thead th {
+            background-color: #176B68;
+            color: #FFFFFF;
+            padding: 14px 12px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .tabla-historial tbody td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #E5EEEE;
+            vertical-align: middle;
+        }
+
+        .tabla-historial tbody tr:hover {
+            background-color: #F0FAF9;
+        }
+
+    .btn-historial {
+        background-color: #176B68;
+        color: #FFFFFF;
+        border: 1px solid #176B68;
+        border-radius: 8px;
+    }
+
+        .btn-historial:hover {
+            background-color: #164B50;
+            color: #FFFFFF;
+        }
+
+    .buscador-historial {
+        border: 1px solid #D6E3E2;
+        border-radius: 9px;
+        padding: 11px 13px;
+    }
+
+        .buscador-historial:focus {
+            border-color: #20B8B0;
+            box-shadow: 0 0 0 0.2rem rgba(32, 184, 176, 0.15);
+        }
+
+    .badge-fecha {
+        background-color: #D9F3F0;
+        color: #176B68;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .acciones-historial .btn {
+        width: 34px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+    }
+
+    .estado-busqueda {
+        color: #527477;
+        font-size: 14px;
+    }
+
+    .mensaje-vacio {
+        padding: 45px 15px;
+        text-align: center;
+        color: #718589;
+    }
+
+        .mensaje-vacio i {
+            font-size: 42px;
+            color: #20B8B0;
+        }
+
+    .diagnostico-texto {
+        max-width: 220px;
+        white-space: normal;
+    }
+</style>
+
+<div class="container-fluid historial-page">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2><i class="bi bi-journal-medical"></i> Historial clínico</h2>
-            <p class="text-muted mb-0">Registros de atención de los pacientes</p>
+            <h2 class="mb-1">
+                <i class="bi bi-journal-medical me-2" style="color:#176B68;"></i>
+                Historial clínico
+            </h2>
+
+            <p class="subtitulo mb-0">
+                Consulta y seguimiento de las atenciones de los pacientes.
+            </p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Nueva atención
+
+        <a asp-action="Create" class="btn btn-historial px-3 py-2">
+            <i class="bi bi-plus-circle-fill me-1"></i>
+            Nueva atención
         </a>
     </div>
 
+    <!-- MENSAJES -->
     @if (TempData["Mensaje"] != null)
     {
-        <div class="alert alert-success">@TempData["Mensaje"]</div>
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     }
 
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <!-- BUSCADOR -->
+    <div class="card historial-card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3" style="color:#164B50;">
+                <i class="bi bi-search me-2" style="color:#176B68;"></i>
+                Buscar historial de un paciente
+            </h5>
+
+            <div class="row g-2 align-items-center">
+                <div class="col-md-8">
+                    <input type="text"
+                           id="buscarHistorial"
+                           class="form-control buscador-historial"
+                           placeholder="Ingrese CI, nombres o apellidos del paciente..."
+                           autocomplete="off" />
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="button"
+                            id="btnBuscarHistorial"
+                            class="btn btn-historial px-4 py-2">
+                        <i class="bi bi-search me-1"></i>
+                        Buscar
+                    </button>
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="button"
+                            id="btnMostrarHoy"
+                            class="btn btn-outline-secondary px-3 py-2"
+                            style="display:none;">
+                        <i class="bi bi-calendar-day me-1"></i>
+                        Mostrar hoy
+                    </button>
+                </div>
+            </div>
+
+            <div id="estadoBusqueda" class="estado-busqueda mt-3">
+                Puede buscar un paciente para consultar todos sus historiales clínicos.
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE HISTORIALES -->
+    <div class="card historial-card shadow-sm">
+
+        <div class="card-header py-3 px-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="fw-bold mb-0" style="color:#164B50;" id="tituloTabla">
+                    <i class="bi bi-calendar2-check me-2" style="color:#176B68;"></i>
+                    Historiales clínicos del día
+                </h5>
+
+                <span class="badge-fecha" id="contadorHistoriales">
+                    @Model.Count() registros
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+
+                <table class="table table-hover align-middle tabla-historial">
+
+                    <thead>
                         <tr>
                             <th>Fecha de atención</th>
                             <th>Paciente</th>
                             <th>CI</th>
+                            <th>Especialidad</th>
+                            <th>Doctor</th>
                             <th>Diagnóstico</th>
                             <th>Tratamiento</th>
-                            <th>Acciones</th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody>
+
+                    <tbody id="listaHistoriales">
+
                         @if (Model.Any())
                         {
                             @foreach (var historial in Model)
                             {
+                                var doctor = historial.IdCitaNavigation?.IdDoctorNavigation;
+                                var especialidad = doctor?.IdEspecialidadNavigation;
+
                                 <tr>
-                                    <td>@historial.FechaAtencion.ToString("dd/MM/yyyy HH:mm")</td>
                                     <td>
+                                        @historial.FechaAtencion.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td class="fw-semibold">
                                         @historial.IdPacienteNavigation.Nombres
                                         @historial.IdPacienteNavigation.PrimerApellido
                                         @historial.IdPacienteNavigation.SegundoApellido
                                     </td>
+
                                     <td>@historial.IdPacienteNavigation.Ci</td>
-                                    <td>@historial.Diagnostico</td>
-                                    <td>@historial.Tratamiento</td>
+
                                     <td>
-                                        <a asp-action="Details" asp-route-id="@historial.Id"
-                                           class="btn btn-sm btn-outline-info">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                        <a asp-action="Edit" asp-route-id="@historial.Id"
-                                           class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
+                                        @(especialidad?.Nombre ?? "Sin especialidad")
+                                    </td>
+
+                                    <td>
+                                        @(doctor == null
+                                                                        ? "Sin doctor"
+                                                                        : "Dr. " + doctor.Nombres + " " + doctor.Apellidos)
+                            </td>
+
+                                    <td>
+                                        <div class="diagnostico-texto">
+                                            @historial.Diagnostico
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="diagnostico-texto">
+                                            @historial.Tratamiento
+                                        </div>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1 acciones-historial">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@historial.Id"
+                                               class="btn btn-sm btn-outline-info"
+                                               title="Ver detalles">
+                                                <i class="bi bi-eye-fill"></i>
+                                            </a>
+
+                                            <a asp-action="Edit"
+                                               asp-route-id="@historial.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Editar historial">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+
+                                        </div>
                                     </td>
                                 </tr>
-                            }
+                                                }
                         }
                         else
                         {
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">
-                                    No existen historiales clínicos registrados.
+                                <td colspan="8">
+                                    <div class="mensaje-vacio">
+                                        <i class="bi bi-calendar-x"></i>
+                                        <p class="fw-semibold mt-2 mb-1">
+                                            No hay historiales clínicos registrados hoy.
+                                        </p>
+                                        <p class="mb-0">
+                                            Puede buscar un paciente para consultar sus historiales anteriores.
+                                        </p>
+                                    </div>
                                 </td>
                             </tr>
                         }
+
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <div class="card-footer bg-white py-3 px-4">
+            <span class="text-muted">
+                Total de registros:
+                <strong style="color:#176B68;" id="totalHistoriales">
+                    @Model.Count()
+                </strong>
+            </span>
+        </div>
+
     </div>
 </div>
+
+@section Scripts {
+
+    <script>
+        const buscarHistorial = document.getElementById("buscarHistorial");
+        const btnBuscarHistorial = document.getElementById("btnBuscarHistorial");
+        const btnMostrarHoy = document.getElementById("btnMostrarHoy");
+        const listaHistoriales = document.getElementById("listaHistoriales");
+        const estadoBusqueda = document.getElementById("estadoBusqueda");
+        const tituloTabla = document.getElementById("tituloTabla");
+        const contadorHistoriales = document.getElementById("contadorHistoriales");
+        const totalHistoriales = document.getElementById("totalHistoriales");
+
+        const urlBuscarHistoriales = '@Url.Action("BuscarHistoriales", "HistorialClinico")';
+
+        let temporizadorBusqueda = null;
+
+        // BUSCAR HISTORIALES
+        async function realizarBusquedaHistorial() {
+
+            const termino = buscarHistorial.value.trim();
+
+            if (termino.length < 2) {
+                estadoBusqueda.textContent = "Ingrese al menos dos caracteres para buscar.";
+                return;
+            }
+
+            btnBuscarHistorial.disabled = true;
+            btnBuscarHistorial.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1"></span> Buscando...';
+
+            try {
+                const respuesta = await fetch(
+                    urlBuscarHistoriales + '?termino=' + encodeURIComponent(termino)
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error();
+                }
+
+                const datos = await respuesta.json();
+
+                listaHistoriales.replaceChildren();
+
+                if (!datos.encontrado) {
+                    mostrarTablaVacia(datos.mensaje);
+
+                    tituloTabla.innerHTML =
+                        '<i class="bi bi-search me-2" style="color:#176B68;"></i> Resultados de búsqueda';
+
+                    contadorHistoriales.textContent = "0 registros";
+                    totalHistoriales.textContent = "0";
+                    btnMostrarHoy.style.display = "inline-block";
+                    estadoBusqueda.textContent = datos.mensaje;
+
+                    return;
+                }
+
+                datos.historiales.forEach(historial => {
+
+                    const fila = document.createElement("tr");
+
+                    agregarCelda(fila, historial.fecha);
+                    agregarCelda(fila, historial.paciente, "fw-semibold");
+                    agregarCelda(fila, historial.ci);
+                    agregarCelda(fila, historial.especialidad);
+                    agregarCelda(fila, historial.doctor);
+                    agregarCelda(fila, historial.diagnostico, "diagnostico-texto");
+                    agregarCelda(fila, historial.tratamiento, "diagnostico-texto");
+
+                    const celdaAcciones = document.createElement("td");
+                    celdaAcciones.className = "text-center";
+
+                    const contenedor = document.createElement("div");
+                    contenedor.className = "d-flex justify-content-center gap-1 acciones-historial";
+
+                    const botonDetalles = document.createElement("a");
+                    botonDetalles.href = '@Url.Action("Details", "HistorialClinico")/' + historial.id;
+                    botonDetalles.className = "btn btn-sm btn-outline-info";
+                    botonDetalles.title = "Ver detalles";
+                    botonDetalles.innerHTML = '<i class="bi bi-eye-fill"></i>';
+
+                    const botonEditar = document.createElement("a");
+                    botonEditar.href = '@Url.Action("Edit", "HistorialClinico")/' + historial.id;
+                    botonEditar.className = "btn btn-sm btn-outline-primary";
+                    botonEditar.title = "Editar historial";
+                    botonEditar.innerHTML = '<i class="bi bi-pencil-fill"></i>';
+
+                    contenedor.appendChild(botonDetalles);
+                    contenedor.appendChild(botonEditar);
+                    celdaAcciones.appendChild(contenedor);
+                    fila.appendChild(celdaAcciones);
+
+                    listaHistoriales.appendChild(fila);
+                });
+
+                tituloTabla.innerHTML =
+                    '<i class="bi bi-person-lines-fill me-2" style="color:#176B68;"></i> Historial completo del paciente';
+
+                contadorHistoriales.textContent = datos.historiales.length + " registros";
+                totalHistoriales.textContent = datos.historiales.length;
+
+                estadoBusqueda.textContent = datos.mensaje;
+                btnMostrarHoy.style.display = "inline-block";
+
+            }
+            catch {
+                estadoBusqueda.textContent = "No fue posible realizar la búsqueda.";
+            }
+            finally {
+                btnBuscarHistorial.disabled = false;
+                btnBuscarHistorial.innerHTML = '<i class="bi bi-search me-1"></i> Buscar';
+            }
+        }
+
+        // AGREGAR CELDA DE FORMA SEGURA
+        function agregarCelda(fila, contenido, clase = "") {
+            const celda = document.createElement("td");
+            celda.textContent = contenido ?? "";
+            if (clase) {
+                celda.className = clase;
+            }
+            fila.appendChild(celda);
+        }
+
+        // TABLA VACIA
+        function mostrarTablaVacia(mensaje) {
+            listaHistoriales.replaceChildren();
+
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+
+            celda.colSpan = 8;
+
+            const contenedor = document.createElement("div");
+            contenedor.className = "mensaje-vacio";
+
+            const icono = document.createElement("i");
+            icono.className = "bi bi-search";
+
+            const texto = document.createElement("p");
+            texto.className = "mt-2 mb-0";
+            texto.textContent = mensaje;
+
+            contenedor.appendChild(icono);
+            contenedor.appendChild(texto);
+            celda.appendChild(contenedor);
+            fila.appendChild(celda);
+            listaHistoriales.appendChild(fila);
+        }
+
+        // BUSQUEDA AL PRESIONAR EL BOTON
+        btnBuscarHistorial.addEventListener("click", realizarBusquedaHistorial);
+
+        // BUSQUEDA CON ENTER
+        buscarHistorial.addEventListener("keydown", function (evento) {
+            if (evento.key === "Enter") {
+                evento.preventDefault();
+                realizarBusquedaHistorial();
+            }
+        });
+
+        // BUSQUEDA DINAMICA
+        buscarHistorial.addEventListener("input", function () {
+            clearTimeout(temporizadorBusqueda);
+
+            const termino = this.value.trim();
+
+            if (termino.length === 0) {
+                btnMostrarHoy.click();
+                return;
+            }
+
+            if (termino.length < 2) {
+                return;
+            }
+
+            temporizadorBusqueda = setTimeout(() => {
+                realizarBusquedaHistorial();
+            }, 450);
+        });
+
+        // VOLVER AL LISTADO DEL DIA
+        btnMostrarHoy.addEventListener("click", function () {
+            window.location.reload();
+        });
+
+    </script>
+}

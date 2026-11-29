@@ -20,9 +20,10 @@ namespace WebCarsal.Models
         [Display(Name = "Apellidos")]
         public string Apellidos { get; set; } = string.Empty;
 
-        [StringLength(20)]
+        [Required(ErrorMessage = "El número de celular es obligatorio.")]
+        [StringLength(20, ErrorMessage = "El celular no puede superar los 20 caracteres.")]
         [Display(Name = "Celular")]
-        public string? Celular { get; set; }
+        public string Celular { get; set; } = string.Empty;
 
         [StringLength(250)]
         [Display(Name = "Dirección")]

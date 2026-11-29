@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 
 namespace WebCarsal.Models
@@ -51,7 +52,13 @@ namespace WebCarsal.Models
                     new[] { nameof(PrimerApellido), nameof(SegundoApellido) });
             }
 
-            if (!string.IsNullOrWhiteSpace(FechaNacimientoTexto))
+            if (string.IsNullOrWhiteSpace(FechaNacimientoTexto))
+            {
+                yield return new ValidationResult(
+                    "La fecha de nacimiento es obligatoria.",
+                    new[] { nameof(FechaNacimientoTexto) });
+            }
+            else
             {
                 bool fechaValida = DateOnly.TryParseExact(
                     FechaNacimientoTexto,

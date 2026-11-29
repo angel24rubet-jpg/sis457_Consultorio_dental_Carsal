@@ -2,89 +2,275 @@
 
 @{
     ViewData["Title"] = "Detalles del historial clínico";
+
+    var cita = Model.IdCitaNavigation;
+    var doctor = cita?.IdDoctorNavigation;
+    var especialidad = doctor?.IdEspecialidadNavigation;
 }
 
-<div class="container-fluid">
-    <div class="mb-4">
-        <h2><i class="bi bi-journal-text"></i> Detalles del historial clínico</h2>
-        <p class="text-muted">Información completa de la atención del paciente.</p>
+<style>
+    .detalle-container {
+        padding: 24px;
+        color: #263F42;
+    }
+
+    .detalle-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .detalle-header-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #D9F3F0;
+        color: #176B68;
+        border-radius: 12px;
+        font-size: 23px;
+    }
+
+    .detalle-header h2 {
+        color: #123C46;
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .detalle-header p {
+        color: #6B7C80;
+        margin: 5px 0 0;
+        font-size: 14px;
+    }
+
+    .detalle-card {
+        background: #FFFFFF;
+        border: 1px solid #E5EEEE;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: 0 3px 12px rgba(18, 60, 70, 0.06);
+    }
+
+    .detalle-seccion {
+        margin-bottom: 22px;
+    }
+
+        .detalle-seccion h5 {
+            color: #176B68;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+    .detalle-datos {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        row-gap: 14px;
+        column-gap: 20px;
+    }
+
+    .detalle-etiqueta {
+        color: #263F42;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .detalle-valor {
+        color: #263F42;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .detalle-texto {
+        white-space: pre-wrap;
+        line-height: 1.6;
+    }
+
+    .detalle-separador {
+        border: 0;
+        border-top: 1px solid #D6E3E2;
+        margin: 22px 0;
+    }
+
+    .detalle-acciones {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn-editar,
+    .btn-volver {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-editar {
+        background: #123C46;
+        color: #FFFFFF;
+        border: 1px solid #123C46;
+    }
+
+        .btn-editar:hover {
+            background: #176B68;
+            border-color: #176B68;
+            color: #FFFFFF;
+        }
+
+    .btn-volver {
+        background: #F3F6F7;
+        color: #263F42;
+        border: 1px solid #D6E3E2;
+    }
+
+        .btn-volver:hover {
+            background: #D9F3F0;
+            color: #123C46;
+            border-color: #20B8B0;
+        }
+
+    @@media (max-width: 768px) {
+        .detalle-container {
+            padding: 12px;
+        }
+
+        .detalle-card {
+            padding: 20px;
+        }
+
+        .detalle-datos {
+            grid-template-columns: 1fr;
+            row-gap: 6px;
+        }
+
+        .detalle-valor {
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<div class="detalle-container">
+
+    <div class="detalle-header">
+        <div class="detalle-header-icon">
+            <i class="bi bi-journal-text"></i>
+        </div>
+
+        <div>
+            <h2>Detalles del historial clínico</h2>
+            <p>Información completa de la atención del paciente.</p>
+        </div>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+    <div class="detalle-card">
 
-            <h5 class="mb-3">Información del paciente</h5>
+        <div class="detalle-seccion">
+            <h5><i class="bi bi-person-vcard me-2"></i>Información del paciente</h5>
 
-            <dl class="row">
-                <dt class="col-md-3">Carnet de identidad</dt>
-                <dd class="col-md-9">@Model.IdPacienteNavigation.Ci</dd>
+            <div class="detalle-datos">
+                <div class="detalle-etiqueta">Carnet de identidad</div>
+                <div class="detalle-valor">
+                    @Model.IdPacienteNavigation.Ci
+                </div>
 
-                <dt class="col-md-3">Paciente</dt>
-                <dd class="col-md-9">
+                <div class="detalle-etiqueta">Paciente</div>
+                <div class="detalle-valor">
                     @Model.IdPacienteNavigation.Nombres
                     @Model.IdPacienteNavigation.PrimerApellido
                     @Model.IdPacienteNavigation.SegundoApellido
-                </dd>
-            </dl>
+                </div>
+            </div>
+        </div>
 
-            <hr />
+        <hr class="detalle-separador" />
 
-            <h5 class="mb-3">Información de la cita</h5>
+        <div class="detalle-seccion">
+            <h5><i class="bi bi-calendar-check me-2"></i>Información de la cita</h5>
 
-            <dl class="row">
-                <dt class="col-md-3">Número de cita</dt>
-                <dd class="col-md-9">@(Model.IdCita?.ToString() ?? "Sin cita asociada")</dd>
+            <div class="detalle-datos">
+                <div class="detalle-etiqueta">Número de cita</div>
+                <div class="detalle-valor">
+                    @(Model.IdCita?.ToString() ?? "Sin cita asociada")
+                </div>
 
-                @if (Model.IdCitaNavigation != null)
+                @if (cita != null)
                 {
-                    <dt class="col-md-3">Fecha de cita</dt>
-                    <dd class="col-md-9">
-                        @Model.IdCitaNavigation.FechaHora.ToString("dd/MM/yyyy HH:mm")
-                    </dd>
+                    <div class="detalle-etiqueta">Fecha de cita</div>
+                    <div class="detalle-valor">
+                        @cita.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                    </div>
 
-                    <dt class="col-md-3">Doctor</dt>
-                    <dd class="col-md-9">
-                        Dr. @Model.IdCitaNavigation.IdDoctorNavigation.Nombres
-                        @Model.IdCitaNavigation.IdDoctorNavigation.Apellidos
-                    </dd>
-                }
-            </dl>
+                    <div class="detalle-etiqueta">Doctor</div>
+                    <div class="detalle-valor">
+                        @(doctor == null
+                                            ? "Sin doctor asignado"
+                                            : "Dr. " + doctor.Nombres + " " + doctor.Apellidos)
+                </div>
 
-            <hr />
+                    <div class="detalle-etiqueta">Especialidad</div>
+                    <div class="detalle-valor">
+                        @(especialidad?.Nombre ?? "Sin especialidad")
+                    </div>
+                                }
+            </div>
+        </div>
 
-            <h5 class="mb-3">Información de la atención</h5>
+        <hr class="detalle-separador" />
 
-            <dl class="row">
-                <dt class="col-md-3">Fecha de atención</dt>
-                <dd class="col-md-9">
+        <div class="detalle-seccion">
+            <h5><i class="bi bi-clipboard2-pulse me-2"></i>Información de la atención</h5>
+
+            <div class="detalle-datos">
+                <div class="detalle-etiqueta">Fecha de atención</div>
+                <div class="detalle-valor">
                     @Model.FechaAtencion.ToString("dd/MM/yyyy HH:mm")
-                </dd>
+                </div>
 
-                <dt class="col-md-3">Diagnóstico</dt>
-                <dd class="col-md-9">@Model.Diagnostico</dd>
+                <div class="detalle-etiqueta">Diagnóstico</div>
+                <div class="detalle-valor detalle-texto">
+                    @Model.Diagnostico
+                </div>
 
-                <dt class="col-md-3">Tratamiento</dt>
-                <dd class="col-md-9">@Model.Tratamiento</dd>
+                <div class="detalle-etiqueta">Tratamiento</div>
+                <div class="detalle-valor detalle-texto">
+                    @Model.Tratamiento
+                </div>
 
-                <dt class="col-md-3">Observaciones</dt>
-                <dd class="col-md-9">
+                <div class="detalle-etiqueta">Observaciones</div>
+                <div class="detalle-valor detalle-texto">
                     @(string.IsNullOrWhiteSpace(Model.Observaciones)
                                         ? "Sin observaciones"
                                         : Model.Observaciones)
-                </dd>
-            </dl>
-
-            <hr />
-
-            <div class="d-flex gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
-                    <i class="bi bi-pencil"></i> Editar historial
-                </a>
-
-                <a asp-action="Index" class="btn btn-secondary">
-                    Volver
-                </a>
+                </div>
             </div>
         </div>
+
+        <hr class="detalle-separador" />
+
+        <div class="detalle-acciones">
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn-editar">
+                <i class="bi bi-pencil-square"></i>
+                Editar historial
+            </a>
+
+            <a asp-action="Index" class="btn-volver">
+                <i class="bi bi-arrow-left"></i>
+                Volver
+            </a>
+        </div>
+
     </div>
 </div>
