@@ -89,7 +89,8 @@ namespace WebCarsal.Controllers
                 .AsNoTracking()
                 .Where(c =>
                     c.IdPaciente == paciente.Id &&
-                    c.Estado == "Atendida")
+                    c.Estado == "Atendida" &&
+                    !c.Pago.Any(p => p.Estado == "Pagado"))
                 .OrderByDescending(c => c.FechaHora)
                 .Select(c => new
                 {
@@ -184,6 +185,9 @@ namespace WebCarsal.Controllers
 
                 if (cita == null)
                     ModelState.AddModelError("IdCita", "La cita no existe o no está atendida.");
+                else if (await _context.Pago.AnyAsync(p =>
+             p.IdCita == cita.Id && p.Estado == "Pagado"))
+                    ModelState.AddModelError("IdCita", "Esta cita ya fue pagada.");
             }
 
             if (modelo.Detalles != null && modelo.Detalles.Any())
