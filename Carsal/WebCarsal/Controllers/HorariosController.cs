@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,26 +9,26 @@ using WebCarsal.Models;
 
 namespace WebCarsal.Controllers
 {
-    // GESTIÓN DE LA TABLA HorarioDoctor
-    // Registrar, editar y eliminar (lógicamente) los turnos de cada doctor
+    // GESTION DE LA TABLA HorarioDoctor
+    // Registrar, editar y eliminar logicamente los horarios de cada doctor
     [Authorize]
     public class HorariosController : Controller
     {
         private readonly CarsalContext _context;
 
-        // Rango en el que puede atender el consultorio
-        private static readonly TimeOnly HoraApertura = new(7, 0);
+        // Horario de atencion del consultorio
+        private static readonly TimeOnly HoraApertura = new(8, 0);
         private static readonly TimeOnly HoraCierre = new(20, 0);
 
         public static readonly string[] NombresDias =
-            { "", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
+            { "", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo" };
 
         public HorariosController(CarsalContext context)
         {
             _context = context;
         }
 
-        // LISTA DE TURNOS DE UN DOCTOR + FORMULARIO PARA AGREGAR
+        // LISTA DE HORARIOS DE UN DOCTOR Y FORMULARIO PARA AGREGAR
         public async Task<IActionResult> Index(int? idDoctor)
         {
             var doctores = await _context.Doctor
@@ -37,7 +38,7 @@ namespace WebCarsal.Controllers
                 .ThenBy(d => d.Nombres)
                 .ToListAsync();
 
-            // Si no eligió doctor, se muestra el primero
+            // Si no eligio doctor, se muestra el primero
             if (!idDoctor.HasValue && doctores.Any())
                 idDoctor = doctores.First().Id;
 
@@ -62,11 +63,11 @@ namespace WebCarsal.Controllers
                 IdDoctor = idDoctor ?? 0,
                 DiaSemana = 1,
                 HoraInicio = "08:00",
-                HoraFin = "12:00"
+                HoraFin = "20:00"
             });
         }
 
-        // REGISTRAR TURNO
+        // REGISTRAR HORARIO
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(HorarioFormViewModel modelo)
@@ -92,13 +93,13 @@ namespace WebCarsal.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Mensaje"] = $"Turno del {NombresDias[modelo.DiaSemana]} " +
-                                  $"{modelo.HoraInicio} - {modelo.HoraFin} registrado.";
+            TempData["Mensaje"] = $"Horario del {NombresDias[modelo.DiaSemana]} " +
+                                  "08:00 - 20:00 registrado.";
 
             return RedirectToAction(nameof(Index), new { idDoctor = modelo.IdDoctor });
         }
 
-        // FORMULARIO DE EDICIÓN
+        // FORMULARIO DE EDICION
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -122,7 +123,7 @@ namespace WebCarsal.Controllers
             });
         }
 
-        // GUARDAR EDICIÓN
+        // GUARDAR EDICION
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, HorarioFormViewModel modelo)
@@ -137,14 +138,18 @@ namespace WebCarsal.Controllers
             if (turno == null)
                 return NotFound();
 
-            modelo.IdDoctor = turno.IdDoctor; // el doctor no se cambia
+            modelo.IdDoctor = turno.IdDoctor; // El doctor no se cambia
 
             string? error = await Validar(modelo);
 
-            // No dejar citas pendientes fuera del nuevo horario
+            // No permitir dejar citas pendientes fuera del nuevo horario
             if (error == null)
             {
-                int citas = await CitasFueraDelTurno(turno, Hora(modelo.HoraInicio), Hora(modelo.HoraFin), modelo.DiaSemana);
+                int citas = await CitasFueraDelTurno(
+                    turno,
+                    Hora(modelo.HoraInicio),
+                    Hora(modelo.HoraFin),
+                    modelo.DiaSemana);
 
                 if (citas > 0)
                     error = $"No se puede cambiar: hay {citas} cita(s) pendiente(s) que quedarían fuera del nuevo horario.";
@@ -166,11 +171,11 @@ namespace WebCarsal.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Mensaje"] = "Turno actualizado correctamente.";
+            TempData["Mensaje"] = "Horario actualizado correctamente.";
             return RedirectToAction(nameof(Index), new { idDoctor = turno.IdDoctor });
         }
 
-        // ELIMINACIÓN LÓGICA (estado = 0)
+        // ELIMINACION LOGICA (estado = 0)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
@@ -181,13 +186,13 @@ namespace WebCarsal.Controllers
             if (turno == null)
                 return NotFound();
 
-            // Si el doctor tiene citas pendientes en ese turno, no se puede quitar
+            // Si el doctor tiene citas pendientes en ese horario, no se puede eliminar
             int citas = await CitasFueraDelTurno(turno, null, null, null);
 
             if (citas > 0)
             {
                 TempData["Error"] = $"No se puede eliminar: el doctor tiene {citas} cita(s) " +
-                                    $"pendiente(s) en ese turno. Reprograme o cancele las citas primero.";
+                                    "pendiente(s) en ese horario. Reprograme o cancele las citas primero.";
                 return RedirectToAction(nameof(Index), new { idDoctor = turno.IdDoctor });
             }
 
@@ -197,58 +202,57 @@ namespace WebCarsal.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Mensaje"] = $"Turno del {NombresDias[turno.DiaSemana]} eliminado.";
+            TempData["Mensaje"] = $"Horario del {NombresDias[turno.DiaSemana]} eliminado.";
             return RedirectToAction(nameof(Index), new { idDoctor = turno.IdDoctor });
         }
 
-        // ================= MÉTODOS DE APOYO =================
+        // ================= METODOS DE APOYO =================
 
-        // Reglas de negocio de un turno. Devuelve el error o null si todo está bien.
+        // Validar las reglas de horario del consultorio
         private async Task<string?> Validar(HorarioFormViewModel modelo)
         {
             if (!ModelState.IsValid)
                 return ModelState.Values
                     .SelectMany(v => v.Errors)
                     .Select(e => e.ErrorMessage)
-                    .FirstOrDefault() ?? "Revise los datos del turno.";
+                    .FirstOrDefault() ?? "Revise los datos del horario.";
 
             bool doctorActivo = await _context.Doctor
                 .AnyAsync(d => d.Id == modelo.IdDoctor && d.Estado);
 
             if (!doctorActivo)
-                return "El doctor no existe o está inactivo.";
+                return "El doctor no existe o esta inactivo.";
+
+            // Solo se permite atencion de lunes a sabado
+            if (modelo.DiaSemana < 1 || modelo.DiaSemana > 6)
+                return "Solo se permite registrar horarios de lunes a sabado.";
 
             var inicio = Hora(modelo.HoraInicio);
             var fin = Hora(modelo.HoraFin);
 
-            if (fin <= inicio)
-                return "La hora de fin debe ser mayor a la hora de inicio.";
+            // El horario debe ser continuo de 08:00 a 20:00
+            if (inicio != HoraApertura || fin != HoraCierre)
+                return "El horario debe ser continuo de 08:00 a 20:00.";
 
-            if (inicio < HoraApertura || fin > HoraCierre)
-                return "El turno debe estar entre las 07:00 y las 20:00.";
-
-            if ((fin - inicio).TotalMinutes < 60)
-                return "El turno debe durar al menos 1 hora.";
-
-            // Dos turnos se cruzan si uno empieza antes de que el otro termine
-            bool seCruza = await _context.HorarioDoctor.AnyAsync(h =>
+            // Un doctor solo puede tener un horario por dia
+            bool yaExisteTurno = await _context.HorarioDoctor.AnyAsync(h =>
                 h.Id != modelo.Id &&
                 h.IdDoctor == modelo.IdDoctor &&
                 h.DiaSemana == modelo.DiaSemana &&
-                h.Estado &&
-                inicio < h.HoraFin &&
-                fin > h.HoraInicio);
+                h.Estado);
 
-            if (seCruza)
-                return $"El turno se cruza con otro horario del doctor el {NombresDias[modelo.DiaSemana]}.";
+            if (yaExisteTurno)
+                return $"El doctor ya tiene un horario registrado el {NombresDias[modelo.DiaSemana]}.";
 
             return null;
         }
 
-        // Cuenta las citas futuras (Pendiente o Confirmada) que están dentro del turno
-        // actual y que quedarían fuera si el turno cambia (o se elimina: nuevos = null)
+        // Cuenta citas futuras pendientes o confirmadas que quedarian fuera del horario
         private async Task<int> CitasFueraDelTurno(
-            HorarioDoctor turno, TimeOnly? nuevoInicio, TimeOnly? nuevoFin, byte? nuevoDia)
+            HorarioDoctor turno,
+            TimeOnly? nuevoInicio,
+            TimeOnly? nuevoFin,
+            byte? nuevoDia)
         {
             var citas = await _context.Cita
                 .Where(c => c.IdDoctor == turno.IdDoctor &&
@@ -263,12 +267,13 @@ namespace WebCarsal.Controllers
                 var hora = TimeOnly.FromDateTime(fecha);
 
                 bool estaEnElTurno = dia == turno.DiaSemana &&
-                                     hora >= turno.HoraInicio && hora < turno.HoraFin;
+                                     hora >= turno.HoraInicio &&
+                                     hora < turno.HoraFin;
 
                 if (!estaEnElTurno)
                     return false;
 
-                if (nuevoInicio == null) // se elimina el turno
+                if (nuevoInicio == null) // Se elimina el horario
                     return true;
 
                 bool sigueDentro = dia == nuevoDia &&
@@ -285,7 +290,9 @@ namespace WebCarsal.Controllers
 
         private int? UsuarioActual()
         {
-            return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id)
+            return int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int id)
                 ? id
                 : null;
         }
