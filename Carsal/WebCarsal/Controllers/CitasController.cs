@@ -109,6 +109,10 @@ namespace WebCarsal.Controllers
 
                 if (horarioOcupado)
                     ModelState.AddModelError("Hora", "El doctor ya tiene una cita en ese horario.");
+
+
+                if (!await DoctorAtiende(modelo.IdDoctor, fechaHora))
+                    ModelState.AddModelError("Hora", "El doctor no atiende ese día a esa hora.");
             }
 
             if (!ModelState.IsValid)
@@ -367,6 +371,13 @@ namespace WebCarsal.Controllers
                 .ToListAsync();
 
             var horarios = new List<string>();
+            byte dia = DiaSemana(inicio);
+
+            var turnos = await _context.HorarioDoctor
+                .Where(h => h.IdDoctor == idDoctor &&
+                            h.Estado &&
+                            h.DiaSemana == dia)
+                .ToListAsync();
 
             for (int hora = 8; hora <= 19; hora++)
             {
@@ -378,6 +389,12 @@ namespace WebCarsal.Controllers
                     var horario = inicio.AddHours(hora).AddMinutes(minuto);
 
                     if (horario <= DateTime.Now)
+                        continue;
+                    // Solo las horas dentro del horario del doctor
+                    var horaTurno = TimeOnly.FromDateTime(horario);
+
+                    if (!turnos.Any(t => horaTurno >= t.HoraInicio &&
+                                         horaTurno < t.HoraFin))
                         continue;
 
                     if (!ocupados.Contains(horario))
@@ -416,6 +433,25 @@ namespace WebCarsal.Controllers
 
             ViewBag.Doctores = new SelectList(
                 doctores, "Id", "Nombre", idDoctor);
+        }
+        // ¿EL DOCTOR ATIENDE ESE DÍA A ESA HORA? (tabla HorarioDoctor)
+        private static byte DiaSemana(DateTime fecha)
+        {
+            // Lunes = 1 ... Domingo = 7
+            return (byte)(((int)fecha.DayOfWeek + 6) % 7 + 1);
+        }
+
+        private async Task<bool> DoctorAtiende(int idDoctor, DateTime fechaHora)
+        {
+            byte dia = DiaSemana(fechaHora);
+            var hora = TimeOnly.FromDateTime(fechaHora);
+
+            return await _context.HorarioDoctor.AnyAsync(h =>
+                h.IdDoctor == idDoctor &&
+                h.Estado &&
+                h.DiaSemana == dia &&
+                h.HoraInicio <= hora &&
+                hora < h.HoraFin);
         }
 
         // VALIDAR FECHA Y HORA

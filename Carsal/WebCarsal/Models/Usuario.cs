@@ -33,6 +33,10 @@ public partial class Usuario
 
     public virtual ICollection<HistorialClinico> HistorialClinicoIdUsuarioRegistroNavigation { get; set; } = new List<HistorialClinico>();
 
+    public virtual ICollection<HorarioDoctor> HorarioDoctorIdUsuarioModificacionNavigation { get; set; } = new List<HorarioDoctor>();
+
+    public virtual ICollection<HorarioDoctor> HorarioDoctorIdUsuarioRegistroNavigation { get; set; } = new List<HorarioDoctor>();
+
     public virtual Doctor? IdDoctorNavigation { get; set; }
 
     public virtual ICollection<Paciente> PacienteIdUsuarioModificacionNavigation { get; set; } = new List<Paciente>();

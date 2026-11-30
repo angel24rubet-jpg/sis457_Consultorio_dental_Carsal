@@ -117,7 +117,7 @@ namespace WebCarsal.Controllers
                 },
                 citas,
                 mensaje = citas.Count == 0
-                    ? "El paciente no tiene citas atendidas."
+                    ? "El paciente no tiene citas atendidas pendientes de pago."
                     : "Seleccione la cita que desea cobrar."
             });
         }
@@ -186,7 +186,7 @@ namespace WebCarsal.Controllers
                 if (cita == null)
                     ModelState.AddModelError("IdCita", "La cita no existe o no está atendida.");
                 else if (await _context.Pago.AnyAsync(p =>
-             p.IdCita == cita.Id && p.Estado == "Pagado"))
+                             p.IdCita == cita.Id && p.Estado == "Pagado"))
                     ModelState.AddModelError("IdCita", "Esta cita ya fue pagada.");
             }
 

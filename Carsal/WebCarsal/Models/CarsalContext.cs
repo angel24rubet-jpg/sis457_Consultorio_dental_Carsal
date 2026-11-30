@@ -25,6 +25,8 @@ public partial class CarsalContext : DbContext
 
     public virtual DbSet<HistorialClinico> HistorialClinico { get; set; }
 
+    public virtual DbSet<HorarioDoctor> HorarioDoctor { get; set; }
+
     public virtual DbSet<Paciente> Paciente { get; set; }
 
     public virtual DbSet<Pago> Pago { get; set; }
@@ -246,6 +248,46 @@ public partial class CarsalContext : DbContext
             entity.HasOne(d => d.IdUsuarioRegistroNavigation).WithMany(p => p.HistorialClinicoIdUsuarioRegistroNavigation)
                 .HasForeignKey(d => d.IdUsuarioRegistro)
                 .HasConstraintName("fk_HistorialClinico_UsuarioRegistro");
+        });
+
+        modelBuilder.Entity<HorarioDoctor>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_HorarioDoctor");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.DiaSemana).HasColumnName("diaSemana");
+            entity.Property(e => e.Estado)
+                .HasDefaultValue(true)
+                .HasColumnName("estado");
+            entity.Property(e => e.FechaModificacion)
+                .HasColumnType("datetime")
+                .HasColumnName("fechaModificacion");
+            entity.Property(e => e.FechaRegistro)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime")
+                .HasColumnName("fechaRegistro");
+            entity.Property(e => e.HoraFin)
+                .HasPrecision(0)
+                .HasColumnName("horaFin");
+            entity.Property(e => e.HoraInicio)
+                .HasPrecision(0)
+                .HasColumnName("horaInicio");
+            entity.Property(e => e.IdDoctor).HasColumnName("idDoctor");
+            entity.Property(e => e.IdUsuarioModificacion).HasColumnName("idUsuarioModificacion");
+            entity.Property(e => e.IdUsuarioRegistro).HasColumnName("idUsuarioRegistro");
+
+            entity.HasOne(d => d.IdDoctorNavigation).WithMany(p => p.HorarioDoctor)
+                .HasForeignKey(d => d.IdDoctor)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_HorarioDoctor_Doctor");
+
+            entity.HasOne(d => d.IdUsuarioModificacionNavigation).WithMany(p => p.HorarioDoctorIdUsuarioModificacionNavigation)
+                .HasForeignKey(d => d.IdUsuarioModificacion)
+                .HasConstraintName("fk_HorarioDoctor_UsuarioModificacion");
+
+            entity.HasOne(d => d.IdUsuarioRegistroNavigation).WithMany(p => p.HorarioDoctorIdUsuarioRegistroNavigation)
+                .HasForeignKey(d => d.IdUsuarioRegistro)
+                .HasConstraintName("fk_HorarioDoctor_UsuarioRegistro");
         });
 
         modelBuilder.Entity<Paciente>(entity =>

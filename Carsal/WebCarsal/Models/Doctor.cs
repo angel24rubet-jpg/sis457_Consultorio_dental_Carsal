@@ -31,6 +31,8 @@ public partial class Doctor
 
     public virtual ICollection<Cita> Cita { get; set; } = new List<Cita>();
 
+    public virtual ICollection<HorarioDoctor> HorarioDoctor { get; set; } = new List<HorarioDoctor>();
+
     public virtual Especialidad IdEspecialidadNavigation { get; set; } = null!;
 
     public virtual Usuario? IdUsuarioModificacionNavigation { get; set; }
