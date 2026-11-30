@@ -113,7 +113,7 @@
         right: 5%;
         bottom: 65px;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 16px;
     }
 
@@ -213,7 +213,7 @@
 
     @@media (max-width: 1100px) {
         .modulos-inicio {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             bottom: 45px;
         }
 
@@ -234,8 +234,8 @@
 
     @@media (max-width: 650px) {
         .carrusel-carsal .carousel-item {
-            min-height: 950px;
-            padding-bottom: 420px;
+            min-height: 1050px;
+            padding-bottom: 520px;
         }
 
         .slide-contenido {
@@ -286,6 +286,263 @@
             top: 48%;
             width: 40px;
             height: 40px;
+        }
+    }
+
+    /* =========================================================
+           DISPONIBILIDAD DE DOCTORES (tabla HorarioDoctor)
+           ========================================================= */
+    .estado-vivo {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: .8rem;
+        font-weight: 600;
+        color: #1E9E62;
+    }
+
+    .punto-vivo {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #1E9E62;
+        animation: latido 1.6s infinite;
+    }
+
+    @@keyframes latido {
+        0% {
+            box-shadow: 0 0 0 0 rgba(30, 158, 98, .55);
+        }
+
+        70% {
+            box-shadow: 0 0 0 9px rgba(30, 158, 98, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(30, 158, 98, 0);
+        }
+    }
+
+    .disponibilidad {
+        margin: 28px 2% 30px;
+        padding: 26px 28px;
+        background: #FFFFFF;
+        border: 1px solid #E5EEEE;
+        border-radius: 18px;
+        box-shadow: 0 8px 20px rgba(0, 40, 50, .08);
+        scroll-margin-top: 20px;
+    }
+
+    .disp-encabezado {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+        .disp-encabezado h4 {
+            margin: 0;
+            font-weight: 700;
+            color: #123C46;
+        }
+
+        .disp-encabezado p {
+            margin: 2px 0 0;
+            color: #6B8285;
+            font-size: .9rem;
+        }
+
+    .disp-reloj {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #123C46;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        line-height: 1.1;
+    }
+
+        .disp-reloj small {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+            color: #6B8285;
+        }
+
+    .disp-dias {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+        .disp-dias button {
+            border: 1px solid #CFE3E3;
+            background: #F4FAFA;
+            color: #263F42;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: .88rem;
+            font-weight: 600;
+            transition: all .2s ease;
+        }
+
+            .disp-dias button:hover {
+                border-color: #20B8B0;
+            }
+
+            .disp-dias button.activo {
+                background: #20B8B0;
+                border-color: #20B8B0;
+                color: #FFFFFF;
+            }
+
+    .disp-escala {
+        display: flex;
+        gap: 16px;
+        height: 18px;
+        font-size: .72rem;
+        color: #8AA0A3;
+    }
+
+    .disp-escala-horas {
+        position: relative;
+        flex: 1;
+    }
+
+        .disp-escala-horas span {
+            position: absolute;
+            transform: translateX(-50%);
+        }
+
+    .disp-fila {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 0;
+        border-top: 1px solid #EEF4F4;
+    }
+
+    .disp-doctor {
+        width: 234px;
+        min-width: 234px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .disp-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 50%;
+        background: #D9F3F0;
+        color: #148C86;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+
+    .disp-nombre {
+        font-weight: 700;
+        color: #123C46;
+        font-size: .93rem;
+        line-height: 1.2;
+    }
+
+    .disp-especialidad {
+        font-size: .78rem;
+        color: #6B8285;
+    }
+
+    .disp-linea {
+        position: relative;
+        flex: 1;
+        height: 30px;
+        background: repeating-linear-gradient(90deg, #F1F6F6 0, #F1F6F6 calc(100% / 13 - 1px), #E3ECEC calc(100% / 13 - 1px), #E3ECEC calc(100% / 13));
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .disp-turno {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        background: linear-gradient(90deg, #20B8B0, #35A6A0);
+        border-radius: 6px;
+        color: #FFFFFF;
+        font-size: .7rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .disp-ahora {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #E0475B;
+        z-index: 2;
+    }
+
+        .disp-ahora::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: -4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #E0475B;
+        }
+
+    .disp-estado {
+        width: 215px;
+        min-width: 215px;
+        text-align: right;
+    }
+
+        .disp-estado .badge {
+            font-size: .75rem;
+            padding: 6px 10px;
+        }
+
+        .disp-estado small {
+            display: block;
+            margin-top: 4px;
+            color: #6B8285;
+            font-size: .75rem;
+        }
+
+    @@media (max-width: 900px) {
+        .disp-fila {
+            flex-wrap: wrap;
+        }
+
+        .disp-doctor {
+            width: auto;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .disp-linea {
+            order: 3;
+            flex-basis: 100%;
+        }
+
+        .disp-escala {
+            display: none;
+        }
+
+        .disp-estado {
+            width: auto;
+            min-width: 0;
         }
     }
 </style>
@@ -459,6 +716,23 @@
                 </div>
             </a>
 
+            <!-- ACCESO RÁPIDO: baja al panel de disponibilidad -->
+            <a href="#disponibilidad"
+               class="modulo-card">
+
+                <div class="modulo-icono">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <h5>Horario de doctores</h5>
+                    <p class="estado-vivo">
+                        <span class="punto-vivo"></span>
+                        <span id="resumenHorario">Cargando...</span>
+                    </p>
+                </div>
+            </a>
+
         </div>
 
         <!-- FLECHA ANTERIOR -->
@@ -485,4 +759,249 @@
 
     </div>
 
+    <!-- =========================================================
+         DISPONIBILIDAD DE DOCTORES (se actualiza sola)
+         ========================================================= -->
+    <section class="disponibilidad" id="disponibilidad">
+
+        <div class="disp-encabezado">
+            <div>
+                <h4><i class="bi bi-clock-history"></i> Disponibilidad de doctores</h4>
+                <p>Horario de atención según la tabla HorarioDoctor</p>
+            </div>
+
+            <div class="disp-reloj">
+                <span id="relojHora">--:--</span>
+                <small id="relojFecha"></small>
+            </div>
+        </div>
+
+        <!-- Botones de los días (se crean con JavaScript) -->
+        <div class="disp-dias" id="dispDias"></div>
+
+        <!-- Escala de horas 07:00 a 20:00 -->
+        <div class="disp-escala">
+            <div class="disp-doctor"></div>
+            <div class="disp-escala-horas">
+                <span style="left:0.00%">07:00</span>
+                <span style="left:15.38%">09:00</span>
+                <span style="left:30.77%">11:00</span>
+                <span style="left:46.15%">13:00</span>
+                <span style="left:61.54%">15:00</span>
+                <span style="left:76.92%">17:00</span>
+                <span style="left:92.31%">19:00</span>
+            </div>
+            <div class="disp-estado"></div>
+        </div>
+
+        <!-- Filas de doctores (se crean con JavaScript) -->
+        <div id="dispLista">
+            <p class="text-muted mb-0">Cargando horarios...</p>
+        </div>
+    </section>
+
 </div>
+
+@section Scripts {
+    <script>
+        // ===== DISPONIBILIDAD DE DOCTORES =====
+        const urlHorarios = '@Url.Action("HorariosDoctores", "Home")';
+        const nombresDias = ["", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+        const HORA_MIN = 7 * 60;   // 07:00 en minutos
+        const HORA_MAX = 20 * 60;  // 20:00 en minutos
+
+        let doctores = [];
+        let diaSeleccionado = diaHoy();
+
+        // Lunes = 1 ... Domingo = 7
+        function diaHoy() {
+            return ((new Date().getDay() + 6) % 7) + 1;
+        }
+
+        // "08:00:00" -> 480 minutos
+        function aMinutos(hora) {
+            const partes = hora.split(":");
+            return parseInt(partes[0]) * 60 + parseInt(partes[1]);
+        }
+
+        // 480 -> "08:00"
+        function aTexto(minutos) {
+            const h = String(Math.floor(minutos / 60)).padStart(2, "0");
+            const m = String(minutos % 60).padStart(2, "0");
+            return h + ":" + m;
+        }
+
+        function minutosAhora() {
+            const ahora = new Date();
+            return ahora.getHours() * 60 + ahora.getMinutes();
+        }
+
+        // Posición en % dentro de la barra de 07:00 a 20:00
+        function porcentaje(minutos) {
+            const p = (minutos - HORA_MIN) / (HORA_MAX - HORA_MIN) * 100;
+            return Math.max(0, Math.min(100, p));
+        }
+
+        function iniciales(nombre) {
+            return nombre.split(" ").filter(x => x).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+        }
+
+        // ¿Qué está haciendo el doctor ahora?
+        function estadoDoctor(turnosDelDia, esHoy) {
+            if (turnosDelDia.length === 0)
+                return { clase: "bg-secondary", texto: "No atiende", detalle: esHoy ? "Hoy no tiene turno" : "Ese día no tiene turno" };
+
+            if (!esHoy) {
+                const total = turnosDelDia.reduce((s, t) => s + (t.fin - t.inicio), 0);
+                return { clase: "bg-info text-dark", texto: "Con horario", detalle: (total / 60) + " horas de atención" };
+            }
+
+            const ahora = minutosAhora();
+            const actual = turnosDelDia.find(t => ahora >= t.inicio && ahora < t.fin);
+
+            if (actual) {
+                const faltan = actual.fin - ahora;
+                const textoFaltan = faltan >= 60
+                    ? Math.floor(faltan / 60) + " h " + (faltan % 60) + " min"
+                    : faltan + " min";
+                return { clase: "bg-success", texto: "Atendiendo", detalle: "Hasta las " + aTexto(actual.fin) + " (faltan " + textoFaltan + ")" };
+            }
+
+            const siguiente = turnosDelDia.find(t => t.inicio > ahora);
+
+            if (siguiente) {
+                const yaAtendio = turnosDelDia.some(t => t.fin <= ahora);
+                return {
+                    clase: "bg-warning text-dark",
+                    texto: yaAtendio ? "En pausa" : "Aún no llega",
+                    detalle: (yaAtendio ? "Vuelve a las " : "Empieza a las ") + aTexto(siguiente.inicio)
+                };
+            }
+
+            return { clase: "bg-secondary", texto: "Terminó por hoy", detalle: "Atendió hasta las " + aTexto(turnosDelDia[turnosDelDia.length - 1].fin) };
+        }
+
+        // Botones Lunes ... Domingo
+        function dibujarDias() {
+            const contenedor = document.getElementById("dispDias");
+            contenedor.innerHTML = "";
+
+            for (let d = 1; d <= 7; d++) {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.textContent = nombresDias[d] + (d === diaHoy() ? " (hoy)" : "");
+                if (d === diaSeleccionado) boton.classList.add("activo");
+
+                boton.addEventListener("click", function () {
+                    diaSeleccionado = d;
+                    dibujarDias();
+                    dibujarLista();
+                });
+
+                contenedor.appendChild(boton);
+            }
+        }
+
+        // Una fila por doctor: nombre, barra con sus turnos y estado
+        function dibujarLista() {
+            const lista = document.getElementById("dispLista");
+            const esHoy = diaSeleccionado === diaHoy();
+
+            if (doctores.length === 0) {
+                lista.innerHTML = '<p class="text-muted mb-0">No hay doctores activos registrados.</p>';
+                return;
+            }
+
+            lista.innerHTML = "";
+
+            doctores.forEach(function (doc) {
+                const turnos = doc.turnos
+                    .filter(t => t.dia === diaSeleccionado)
+                    .map(t => ({ inicio: aMinutos(t.inicio), fin: aMinutos(t.fin) }));
+
+                const estado = estadoDoctor(turnos, esHoy);
+
+                let barras = "";
+                turnos.forEach(function (t) {
+                    const izq = porcentaje(t.inicio);
+                    const ancho = porcentaje(t.fin) - izq;
+                    barras += '<div class="disp-turno" style="left:' + izq + '%;width:' + ancho + '%" ' +
+                              'title="' + aTexto(t.inicio) + ' - ' + aTexto(t.fin) + '">' +
+                              aTexto(t.inicio) + ' - ' + aTexto(t.fin) + '</div>';
+                });
+
+                // Línea roja de "ahora" solo en el día de hoy
+                const ahora = minutosAhora();
+                if (esHoy && ahora >= HORA_MIN && ahora <= HORA_MAX)
+                    barras += '<div class="disp-ahora" style="left:' + porcentaje(ahora) + '%"></div>';
+
+                const fila = document.createElement("div");
+                fila.className = "disp-fila";
+                fila.innerHTML =
+                    '<div class="disp-doctor">' +
+                        '<div class="disp-avatar">' + iniciales(doc.nombre) + '</div>' +
+                        '<div><div class="disp-nombre">Dr(a). ' + doc.nombre + '</div>' +
+                        '<div class="disp-especialidad">' + doc.especialidad + '</div></div>' +
+                    '</div>' +
+                    '<div class="disp-linea">' + barras + '</div>' +
+                    '<div class="disp-estado">' +
+                        '<span class="badge ' + estado.clase + '">' + estado.texto + '</span>' +
+                        '<small>' + estado.detalle + '</small>' +
+                    '</div>';
+
+                lista.appendChild(fila);
+            });
+        }
+
+        // Texto de la tarjeta: "2 de 3 atendiendo ahora"
+        function actualizarResumen() {
+            const hoy = diaHoy();
+            const ahora = minutosAhora();
+
+            const atendiendo = doctores.filter(doc =>
+                doc.turnos.some(t => t.dia === hoy && ahora >= aMinutos(t.inicio) && ahora < aMinutos(t.fin))
+            ).length;
+
+            document.getElementById("resumenHorario").textContent =
+                atendiendo + " de " + doctores.length + " atendiendo ahora";
+        }
+
+        // Reloj en vivo
+        function actualizarReloj() {
+            const ahora = new Date();
+            document.getElementById("relojHora").textContent =
+                ahora.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            document.getElementById("relojFecha").textContent =
+                ahora.toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" });
+        }
+
+        // Traer los horarios del servidor
+        async function cargarHorarios() {
+            try {
+                const respuesta = await fetch(urlHorarios);
+                if (!respuesta.ok) throw new Error();
+                doctores = await respuesta.json();
+            } catch {
+                document.getElementById("dispLista").innerHTML =
+                    '<p class="text-danger mb-0">No se pudieron cargar los horarios.</p>';
+                document.getElementById("resumenHorario").textContent = "Sin datos";
+                return;
+            }
+
+            dibujarDias();
+            dibujarLista();
+            actualizarResumen();
+        }
+
+        // Arranque
+        actualizarReloj();
+        cargarHorarios();
+
+        setInterval(actualizarReloj, 1000);           // el reloj cada segundo
+        setInterval(function () {                     // estados y línea roja cada 30 segundos
+            dibujarLista();
+            actualizarResumen();
+        }, 30000);
+        setInterval(cargarHorarios, 5 * 60 * 1000);   // vuelve a leer la base de datos cada 5 minutos
+    </script>
+}
