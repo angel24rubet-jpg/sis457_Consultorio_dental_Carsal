@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Linq;
 using CadCarsal;
 using System.Collections.Generic;
@@ -14,6 +13,7 @@ namespace ClnCarsal
         public string HoraInicio { get; set; }
         public string HoraFin { get; set; }
     }
+
     public class CitaCln
     {
         // Listar todas las citas ordenadas por proximidad
@@ -41,6 +41,10 @@ namespace ClnCarsal
             DateTime fechaHora,
             int idUsuarioRegistro)
         {
+            // Regla de negocio: la cita debe estar dentro del horario del doctor
+            if (!DoctorAtiende(idDoctor, fechaHora))
+                throw new Exception("El doctor no atiende ese día a esa hora.");
+
             using (var contexto = new LabConsultorioDental_CarsalEntities())
             {
                 return contexto.paCitaInsertar(
@@ -59,6 +63,10 @@ namespace ClnCarsal
             DateTime fechaHora,
             int idUsuarioModificacion)
         {
+            // Regla de negocio: la cita debe estar dentro del horario del doctor
+            if (!DoctorAtiende(idDoctor, fechaHora))
+                throw new Exception("El doctor no atiende ese día a esa hora.");
+
             using (var contexto = new LabConsultorioDental_CarsalEntities())
             {
                 contexto.paCitaModificar(
@@ -106,6 +114,7 @@ namespace ClnCarsal
                 return contexto.paCitaListarPorFecha(fecha).ToList();
             }
         }
+
         // Turnos del doctor para el día de esa fecha (tabla HorarioDoctor)
         public static List<TurnoDoctor> TurnosDelDia(int idDoctor, DateTime fecha)
         {
