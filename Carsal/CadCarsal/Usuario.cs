@@ -31,6 +31,8 @@ namespace CadCarsal
             this.Pago1 = new HashSet<Pago>();
             this.Servicio = new HashSet<Servicio>();
             this.Servicio1 = new HashSet<Servicio>();
+            this.HorarioDoctor = new HashSet<HorarioDoctor>();
+            this.HorarioDoctor1 = new HashSet<HorarioDoctor>();
         }
     
         public int id { get; set; }
@@ -69,5 +71,9 @@ namespace CadCarsal
         public virtual ICollection<Servicio> Servicio { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Servicio> Servicio1 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<HorarioDoctor> HorarioDoctor { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<HorarioDoctor> HorarioDoctor1 { get; set; }
     }
 }

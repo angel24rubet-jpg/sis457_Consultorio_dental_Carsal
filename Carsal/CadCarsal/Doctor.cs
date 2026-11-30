@@ -19,6 +19,7 @@ namespace CadCarsal
         {
             this.Cita = new HashSet<Cita>();
             this.Usuario2 = new HashSet<Usuario>();
+            this.HorarioDoctor = new HashSet<HorarioDoctor>();
         }
     
         public int id { get; set; }
@@ -41,5 +42,7 @@ namespace CadCarsal
         public virtual Usuario Usuario1 { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Usuario> Usuario2 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<HorarioDoctor> HorarioDoctor { get; set; }
     }
 }

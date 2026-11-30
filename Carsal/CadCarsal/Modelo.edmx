@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="LabConsultorioDental_CarsalModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="LabConsultorioDental_CarsalModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Cita">
           <Key>
             <PropertyRef Name="id" />
@@ -75,6 +75,21 @@
           <Property Name="idUsuarioModificacion" Type="int" />
           <Property Name="fechaModificacion" Type="datetime" />
         </EntityType>
+        <EntityType Name="HorarioDoctor">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="idDoctor" Type="int" Nullable="false" />
+          <Property Name="diaSemana" Type="tinyint" Nullable="false" />
+          <Property Name="horaInicio" Type="time" Precision="0" Nullable="false" />
+          <Property Name="horaFin" Type="time" Precision="0" Nullable="false" />
+          <Property Name="estado" Type="bit" Nullable="false" />
+          <Property Name="idUsuarioRegistro" Type="int" />
+          <Property Name="fechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="idUsuarioModificacion" Type="int" />
+          <Property Name="fechaModificacion" Type="datetime" />
+        </EntityType>
         <EntityType Name="Paciente">
           <Key>
             <PropertyRef Name="id" />
@@ -82,7 +97,7 @@
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="ci" Type="varchar" MaxLength="20" Nullable="false" />
           <Property Name="nombres" Type="varchar" MaxLength="100" Nullable="false" />
-          <Property Name="primerApellido" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="primerApellido" Type="varchar" MaxLength="100" />
           <Property Name="segundoApellido" Type="varchar" MaxLength="100" />
           <Property Name="fechaNacimiento" Type="date" />
           <Property Name="sexo" Type="varchar" MaxLength="20" />
@@ -314,6 +329,42 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="fk_HorarioDoctor_Doctor">
+          <End Role="Doctor" Type="Self.Doctor" Multiplicity="1" />
+          <End Role="HorarioDoctor" Type="Self.HorarioDoctor" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Doctor">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="HorarioDoctor">
+              <PropertyRef Name="idDoctor" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="fk_HorarioDoctor_UsuarioModificacion">
+          <End Role="Usuario" Type="Self.Usuario" Multiplicity="0..1" />
+          <End Role="HorarioDoctor" Type="Self.HorarioDoctor" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Usuario">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="HorarioDoctor">
+              <PropertyRef Name="idUsuarioModificacion" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="fk_HorarioDoctor_UsuarioRegistro">
+          <End Role="Usuario" Type="Self.Usuario" Multiplicity="0..1" />
+          <End Role="HorarioDoctor" Type="Self.HorarioDoctor" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Usuario">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="HorarioDoctor">
+              <PropertyRef Name="idUsuarioRegistro" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="fk_Paciente_UsuarioModificacion">
           <End Role="Usuario" Type="Self.Usuario" Multiplicity="0..1" />
           <End Role="Paciente" Type="Self.Paciente" Multiplicity="*" />
@@ -504,6 +555,24 @@
           <Parameter Name="Observaciones" Type="varchar" Mode="In" />
           <Parameter Name="IdUsuarioModificacion" Type="int" Mode="In" />
         </Function>
+        <Function Name="paHorarioDoctorEliminar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="IdHorario" Type="int" Mode="In" />
+          <Parameter Name="IdUsuarioModificacion" Type="int" Mode="In" />
+        </Function>
+        <Function Name="paHorarioDoctorInsertar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="IdDoctor" Type="int" Mode="In" />
+          <Parameter Name="DiaSemana" Type="tinyint" Mode="In" />
+          <Parameter Name="HoraInicio" Type="time" Mode="In" />
+          <Parameter Name="HoraFin" Type="time" Mode="In" />
+          <Parameter Name="IdUsuarioRegistro" Type="int" Mode="In" />
+        </Function>
+        <Function Name="paHorarioDoctorListar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="IdDoctor" Type="int" Mode="In" />
+        </Function>
+        <Function Name="paHorarioDoctorVerificar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="IdDoctor" Type="int" Mode="In" />
+          <Parameter Name="FechaHora" Type="datetime" Mode="In" />
+        </Function>
         <Function Name="paPacienteBuscarPorCi" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="Ci" Type="varchar" Mode="In" />
         </Function>
@@ -576,6 +645,7 @@
           <EntitySet Name="Doctor" EntityType="Self.Doctor" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Especialidad" EntityType="Self.Especialidad" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="HistorialClinico" EntityType="Self.HistorialClinico" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="HorarioDoctor" EntityType="Self.HorarioDoctor" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Paciente" EntityType="Self.Paciente" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Pago" EntityType="Self.Pago" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Servicio" EntityType="Self.Servicio" Schema="dbo" store:Type="Tables" />
@@ -640,6 +710,18 @@
             <End Role="Usuario" EntitySet="Usuario" />
             <End Role="HistorialClinico" EntitySet="HistorialClinico" />
           </AssociationSet>
+          <AssociationSet Name="fk_HorarioDoctor_Doctor" Association="Self.fk_HorarioDoctor_Doctor">
+            <End Role="Doctor" EntitySet="Doctor" />
+            <End Role="HorarioDoctor" EntitySet="HorarioDoctor" />
+          </AssociationSet>
+          <AssociationSet Name="fk_HorarioDoctor_UsuarioModificacion" Association="Self.fk_HorarioDoctor_UsuarioModificacion">
+            <End Role="Usuario" EntitySet="Usuario" />
+            <End Role="HorarioDoctor" EntitySet="HorarioDoctor" />
+          </AssociationSet>
+          <AssociationSet Name="fk_HorarioDoctor_UsuarioRegistro" Association="Self.fk_HorarioDoctor_UsuarioRegistro">
+            <End Role="Usuario" EntitySet="Usuario" />
+            <End Role="HorarioDoctor" EntitySet="HorarioDoctor" />
+          </AssociationSet>
           <AssociationSet Name="fk_Paciente_UsuarioModificacion" Association="Self.fk_Paciente_UsuarioModificacion">
             <End Role="Usuario" EntitySet="Usuario" />
             <End Role="Paciente" EntitySet="Paciente" />
@@ -673,8 +755,7 @@
             <End Role="Usuario" EntitySet="Usuario" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="LabConsultorioDental_CarsalModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -732,6 +813,7 @@
           <NavigationProperty Name="Usuario" Relationship="Self.fk_Doctor_UsuarioModificacion" FromRole="Doctor" ToRole="Usuario" />
           <NavigationProperty Name="Usuario1" Relationship="Self.fk_Doctor_UsuarioRegistro" FromRole="Doctor" ToRole="Usuario" />
           <NavigationProperty Name="Usuario2" Relationship="Self.fk_Usuario_Doctor" FromRole="Doctor" ToRole="Usuario" />
+          <NavigationProperty Name="HorarioDoctor" Relationship="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_Doctor" FromRole="Doctor" ToRole="HorarioDoctor" />
         </EntityType>
         <EntityType Name="Especialidad">
           <Key>
@@ -775,7 +857,7 @@
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="ci" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="nombres" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
-          <Property Name="primerApellido" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="primerApellido" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="segundoApellido" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="fechaNacimiento" Type="DateTime" Precision="0" />
           <Property Name="sexo" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
@@ -852,6 +934,8 @@
           <NavigationProperty Name="Pago1" Relationship="Self.fk_Pago_UsuarioRegistro" FromRole="Usuario" ToRole="Pago" />
           <NavigationProperty Name="Servicio" Relationship="Self.fk_Servicio_UsuarioModificacion" FromRole="Usuario" ToRole="Servicio" />
           <NavigationProperty Name="Servicio1" Relationship="Self.fk_Servicio_UsuarioRegistro" FromRole="Usuario" ToRole="Servicio" />
+          <NavigationProperty Name="HorarioDoctor" Relationship="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioModificacion" FromRole="Usuario" ToRole="HorarioDoctor" />
+          <NavigationProperty Name="HorarioDoctor1" Relationship="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioRegistro" FromRole="Usuario" ToRole="HorarioDoctor" />
         </EntityType>
         <Association Name="fk_Cita_Doctor">
           <End Role="Doctor" Type="Self.Doctor" Multiplicity="1" />
@@ -1232,7 +1316,7 @@
             <End Role="Servicio" EntitySet="Servicio" />
           </AssociationSet>
           <FunctionImport Name="paCitaBuscarPorId" ReturnType="Collection(LabConsultorioDental_CarsalModel.paCitaBuscarPorId_Result)">
-            <Parameter Name="IdCita" Mode="In" Type="Int32" />
+          <Parameter Name="IdCita" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paCitaCancelar">
             <Parameter Name="IdCita" Mode="In" Type="Int32" />
@@ -1250,7 +1334,7 @@
           </FunctionImport>
           <FunctionImport Name="paCitaListar" ReturnType="Collection(LabConsultorioDental_CarsalModel.paCitaListar_Result)" />
           <FunctionImport Name="paCitaListarPorFecha" ReturnType="Collection(LabConsultorioDental_CarsalModel.paCitaListarPorFecha_Result)">
-            <Parameter Name="Fecha" Mode="In" Type="DateTime" />
+          <Parameter Name="Fecha" Mode="In" Type="DateTime" />
           </FunctionImport>
           <FunctionImport Name="paCitaModificar">
             <Parameter Name="IdCita" Mode="In" Type="Int32" />
@@ -1259,10 +1343,10 @@
             <Parameter Name="IdUsuarioModificacion" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paDetallePagoListar" ReturnType="Collection(LabConsultorioDental_CarsalModel.paDetallePagoListar_Result)">
-            <Parameter Name="IdPago" Mode="In" Type="Int32" />
+          <Parameter Name="IdPago" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paDoctorBuscarPorCi" ReturnType="Collection(LabConsultorioDental_CarsalModel.paDoctorBuscarPorCi_Result)">
-            <Parameter Name="Ci" Mode="In" Type="String" />
+          <Parameter Name="Ci" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="paDoctorEliminar">
             <Parameter Name="IdDoctor" Mode="In" Type="Int32" />
@@ -1304,7 +1388,7 @@
             <Parameter Name="IdUsuarioModificacion" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paHistorialCitasDisponibles" ReturnType="Collection(LabConsultorioDental_CarsalModel.paHistorialCitasDisponibles_Result)">
-            <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
+          <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paHistorialInsertar" ReturnType="Collection(Decimal)">
             <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
@@ -1315,7 +1399,7 @@
             <Parameter Name="IdUsuarioRegistro" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paHistorialListarPorPaciente" ReturnType="Collection(LabConsultorioDental_CarsalModel.paHistorialListarPorPaciente_Result)">
-            <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
+          <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paHistorialModificar">
             <Parameter Name="IdHistorial" Mode="In" Type="Int32" />
@@ -1325,7 +1409,7 @@
             <Parameter Name="IdUsuarioModificacion" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paPacienteBuscarPorCi" ReturnType="Collection(LabConsultorioDental_CarsalModel.paPacienteBuscarPorCi_Result)">
-            <Parameter Name="Ci" Mode="In" Type="String" />
+          <Parameter Name="Ci" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="paPacienteEliminar">
             <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
@@ -1356,7 +1440,7 @@
             <Parameter Name="IdUsuarioModificacion" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paPagoCitasPorCobrar" ReturnType="Collection(LabConsultorioDental_CarsalModel.paPagoCitasPorCobrar_Result)">
-            <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
+          <Parameter Name="IdPaciente" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="paPagoListar" ReturnType="Collection(LabConsultorioDental_CarsalModel.paPagoListar_Result)" />
           <FunctionImport Name="paServicioListar" ReturnType="Collection(LabConsultorioDental_CarsalModel.paServicioListar_Result)" />
@@ -1390,6 +1474,37 @@
             <Parameter Name="new_diagramname" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="sp_upgraddiagrams" />
+          <EntitySet Name="HorarioDoctor" EntityType="LabConsultorioDental_CarsalModel.HorarioDoctor" />
+          <AssociationSet Name="fk_HorarioDoctor_Doctor" Association="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_Doctor">
+            <End Role="Doctor" EntitySet="Doctor" />
+            <End Role="HorarioDoctor" EntitySet="HorarioDoctor" />
+          </AssociationSet>
+          <AssociationSet Name="fk_HorarioDoctor_UsuarioModificacion" Association="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioModificacion">
+            <End Role="Usuario" EntitySet="Usuario" />
+            <End Role="HorarioDoctor" EntitySet="HorarioDoctor" />
+          </AssociationSet>
+          <AssociationSet Name="fk_HorarioDoctor_UsuarioRegistro" Association="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioRegistro">
+            <End Role="Usuario" EntitySet="Usuario" />
+            <End Role="HorarioDoctor" EntitySet="HorarioDoctor" />
+          </AssociationSet>
+          <FunctionImport Name="paHorarioDoctorEliminar">
+            <Parameter Name="IdHorario" Mode="In" Type="Int32" />
+            <Parameter Name="IdUsuarioModificacion" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="paHorarioDoctorInsertar">
+            <Parameter Name="IdDoctor" Mode="In" Type="Int32" />
+            <Parameter Name="DiaSemana" Mode="In" Type="Byte" />
+            <Parameter Name="HoraInicio" Mode="In" Type="Time" />
+            <Parameter Name="HoraFin" Mode="In" Type="Time" />
+            <Parameter Name="IdUsuarioRegistro" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="paHorarioDoctorListar" ReturnType="Collection(LabConsultorioDental_CarsalModel.paHorarioDoctorListar_Result)">
+            <Parameter Name="IdDoctor" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="paHorarioDoctorVerificar" ReturnType="Collection(Boolean)">
+            <Parameter Name="IdDoctor" Mode="In" Type="Int32" />
+            <Parameter Name="FechaHora" Mode="In" Type="DateTime" />
+          </FunctionImport>
         </EntityContainer>
         <ComplexType Name="paCitaBuscarPorId_Result">
           <Property Type="Int32" Name="IdCita" Nullable="false" />
@@ -1539,6 +1654,69 @@
           <Property Type="Int32" Name="ID" Nullable="false" />
           <Property Type="String" Name="Owner" Nullable="true" MaxLength="128" />
           <Property Type="Int32" Name="OwnerID" Nullable="false" />
+        </ComplexType>
+        <EntityType Name="HorarioDoctor">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="idDoctor" Type="Int32" Nullable="false" />
+          <Property Name="diaSemana" Type="Byte" Nullable="false" />
+          <Property Name="horaInicio" Type="Time" Nullable="false" Precision="0" />
+          <Property Name="horaFin" Type="Time" Nullable="false" Precision="0" />
+          <Property Name="estado" Type="Boolean" Nullable="false" />
+          <Property Name="idUsuarioRegistro" Type="Int32" />
+          <Property Name="fechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="idUsuarioModificacion" Type="Int32" />
+          <Property Name="fechaModificacion" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Doctor" Relationship="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_Doctor" FromRole="HorarioDoctor" ToRole="Doctor" />
+          <NavigationProperty Name="Usuario" Relationship="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioModificacion" FromRole="HorarioDoctor" ToRole="Usuario" />
+          <NavigationProperty Name="Usuario1" Relationship="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioRegistro" FromRole="HorarioDoctor" ToRole="Usuario" />
+        </EntityType>
+        <Association Name="fk_HorarioDoctor_Doctor">
+          <End Type="LabConsultorioDental_CarsalModel.Doctor" Role="Doctor" Multiplicity="1" />
+          <End Type="LabConsultorioDental_CarsalModel.HorarioDoctor" Role="HorarioDoctor" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Doctor">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="HorarioDoctor">
+              <PropertyRef Name="idDoctor" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="fk_HorarioDoctor_UsuarioModificacion">
+          <End Type="LabConsultorioDental_CarsalModel.Usuario" Role="Usuario" Multiplicity="0..1" />
+          <End Type="LabConsultorioDental_CarsalModel.HorarioDoctor" Role="HorarioDoctor" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Usuario">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="HorarioDoctor">
+              <PropertyRef Name="idUsuarioModificacion" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="fk_HorarioDoctor_UsuarioRegistro">
+          <End Type="LabConsultorioDental_CarsalModel.Usuario" Role="Usuario" Multiplicity="0..1" />
+          <End Type="LabConsultorioDental_CarsalModel.HorarioDoctor" Role="HorarioDoctor" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Usuario">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="HorarioDoctor">
+              <PropertyRef Name="idUsuarioRegistro" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <ComplexType Name="paHorarioDoctorListar_Result">
+          <Property Type="Int32" Name="IdHorario" Nullable="false" />
+          <Property Type="Int32" Name="IdDoctor" Nullable="false" />
+          <Property Type="String" Name="Doctor" Nullable="false" MaxLength="301" />
+          <Property Type="Byte" Name="DiaSemana" Nullable="false" />
+          <Property Type="String" Name="Dia" Nullable="false" MaxLength="9" />
+          <Property Type="String" Name="HoraInicio" Nullable="true" MaxLength="5" />
+          <Property Type="String" Name="HoraFin" Nullable="true" MaxLength="5" />
         </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
@@ -1913,6 +2091,38 @@
           </FunctionImportMapping>
           <FunctionImportMapping FunctionImportName="sp_renamediagram" FunctionName="LabConsultorioDental_CarsalModel.Store.sp_renamediagram" />
           <FunctionImportMapping FunctionImportName="sp_upgraddiagrams" FunctionName="LabConsultorioDental_CarsalModel.Store.sp_upgraddiagrams" />
+          <EntitySetMapping Name="HorarioDoctor">
+            <EntityTypeMapping TypeName="LabConsultorioDental_CarsalModel.HorarioDoctor">
+              <MappingFragment StoreEntitySet="HorarioDoctor">
+                <ScalarProperty Name="fechaModificacion" ColumnName="fechaModificacion" />
+                <ScalarProperty Name="idUsuarioModificacion" ColumnName="idUsuarioModificacion" />
+                <ScalarProperty Name="fechaRegistro" ColumnName="fechaRegistro" />
+                <ScalarProperty Name="idUsuarioRegistro" ColumnName="idUsuarioRegistro" />
+                <ScalarProperty Name="estado" ColumnName="estado" />
+                <ScalarProperty Name="horaFin" ColumnName="horaFin" />
+                <ScalarProperty Name="horaInicio" ColumnName="horaInicio" />
+                <ScalarProperty Name="diaSemana" ColumnName="diaSemana" />
+                <ScalarProperty Name="idDoctor" ColumnName="idDoctor" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="paHorarioDoctorEliminar" FunctionName="LabConsultorioDental_CarsalModel.Store.paHorarioDoctorEliminar" />
+          <FunctionImportMapping FunctionImportName="paHorarioDoctorInsertar" FunctionName="LabConsultorioDental_CarsalModel.Store.paHorarioDoctorInsertar" />
+          <FunctionImportMapping FunctionImportName="paHorarioDoctorListar" FunctionName="LabConsultorioDental_CarsalModel.Store.paHorarioDoctorListar">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="LabConsultorioDental_CarsalModel.paHorarioDoctorListar_Result">
+                <ScalarProperty Name="IdHorario" ColumnName="IdHorario" />
+                <ScalarProperty Name="IdDoctor" ColumnName="IdDoctor" />
+                <ScalarProperty Name="Doctor" ColumnName="Doctor" />
+                <ScalarProperty Name="DiaSemana" ColumnName="DiaSemana" />
+                <ScalarProperty Name="Dia" ColumnName="Dia" />
+                <ScalarProperty Name="HoraInicio" ColumnName="HoraInicio" />
+                <ScalarProperty Name="HoraFin" ColumnName="HoraFin" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="paHorarioDoctorVerificar" FunctionName="LabConsultorioDental_CarsalModel.Store.paHorarioDoctorVerificar" />
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

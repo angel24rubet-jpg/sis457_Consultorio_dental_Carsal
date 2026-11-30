@@ -36,6 +36,7 @@ namespace CadCarsal
         public virtual DbSet<Pago> Pago { get; set; }
         public virtual DbSet<Servicio> Servicio { get; set; }
         public virtual DbSet<Usuario> Usuario { get; set; }
+        public virtual DbSet<HorarioDoctor> HorarioDoctor { get; set; }
     
         public virtual ObjectResult<paCitaBuscarPorId_Result> paCitaBuscarPorId(Nullable<int> idCita)
         {
@@ -590,6 +591,66 @@ namespace CadCarsal
         public virtual int sp_upgraddiagrams()
         {
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("sp_upgraddiagrams");
+        }
+    
+        public virtual int paHorarioDoctorEliminar(Nullable<int> idHorario, Nullable<int> idUsuarioModificacion)
+        {
+            var idHorarioParameter = idHorario.HasValue ?
+                new ObjectParameter("IdHorario", idHorario) :
+                new ObjectParameter("IdHorario", typeof(int));
+    
+            var idUsuarioModificacionParameter = idUsuarioModificacion.HasValue ?
+                new ObjectParameter("IdUsuarioModificacion", idUsuarioModificacion) :
+                new ObjectParameter("IdUsuarioModificacion", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("paHorarioDoctorEliminar", idHorarioParameter, idUsuarioModificacionParameter);
+        }
+    
+        public virtual int paHorarioDoctorInsertar(Nullable<int> idDoctor, Nullable<byte> diaSemana, Nullable<System.TimeSpan> horaInicio, Nullable<System.TimeSpan> horaFin, Nullable<int> idUsuarioRegistro)
+        {
+            var idDoctorParameter = idDoctor.HasValue ?
+                new ObjectParameter("IdDoctor", idDoctor) :
+                new ObjectParameter("IdDoctor", typeof(int));
+    
+            var diaSemanaParameter = diaSemana.HasValue ?
+                new ObjectParameter("DiaSemana", diaSemana) :
+                new ObjectParameter("DiaSemana", typeof(byte));
+    
+            var horaInicioParameter = horaInicio.HasValue ?
+                new ObjectParameter("HoraInicio", horaInicio) :
+                new ObjectParameter("HoraInicio", typeof(System.TimeSpan));
+    
+            var horaFinParameter = horaFin.HasValue ?
+                new ObjectParameter("HoraFin", horaFin) :
+                new ObjectParameter("HoraFin", typeof(System.TimeSpan));
+    
+            var idUsuarioRegistroParameter = idUsuarioRegistro.HasValue ?
+                new ObjectParameter("IdUsuarioRegistro", idUsuarioRegistro) :
+                new ObjectParameter("IdUsuarioRegistro", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("paHorarioDoctorInsertar", idDoctorParameter, diaSemanaParameter, horaInicioParameter, horaFinParameter, idUsuarioRegistroParameter);
+        }
+    
+        public virtual ObjectResult<paHorarioDoctorListar_Result> paHorarioDoctorListar(Nullable<int> idDoctor)
+        {
+            var idDoctorParameter = idDoctor.HasValue ?
+                new ObjectParameter("IdDoctor", idDoctor) :
+                new ObjectParameter("IdDoctor", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<paHorarioDoctorListar_Result>("paHorarioDoctorListar", idDoctorParameter);
+        }
+    
+        public virtual ObjectResult<Nullable<bool>> paHorarioDoctorVerificar(Nullable<int> idDoctor, Nullable<System.DateTime> fechaHora)
+        {
+            var idDoctorParameter = idDoctor.HasValue ?
+                new ObjectParameter("IdDoctor", idDoctor) :
+                new ObjectParameter("IdDoctor", typeof(int));
+    
+            var fechaHoraParameter = fechaHora.HasValue ?
+                new ObjectParameter("FechaHora", fechaHora) :
+                new ObjectParameter("FechaHora", typeof(System.DateTime));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<Nullable<bool>>("paHorarioDoctorVerificar", idDoctorParameter, fechaHoraParameter);
         }
     }
 }
