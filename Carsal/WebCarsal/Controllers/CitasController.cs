@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -23,19 +24,54 @@ namespace WebCarsal.Controllers
             return Request.Headers["X-Requested-With"] == "XMLHttpRequest";
         }
 
-        // LISTADO: MOSTRAR SOLAMENTE LAS CITAS DEL DIA
-        public async Task<IActionResult> Index()
+        // LISTADO: CITAS DEL DIA, BUSQUEDA DE HISTORIAL Y FECHA
+        public async Task<IActionResult> Index(string? busqueda, DateTime? fecha)
         {
             var hoy = DateTime.Today;
-            var manana = hoy.AddDays(1);
+            var consulta = _context.Cita.AsQueryable();
 
-            var citas = await _context.Cita
-                .Where(c => c.FechaHora >= hoy && c.FechaHora < manana)
+            // FILTRAR POR FECHA SELECCIONADA
+            if (fecha.HasValue)
+            {
+                var fechaSeleccionada = fecha.Value.Date;
+                var diaSiguiente = fechaSeleccionada.AddDays(1);
+
+                consulta = consulta.Where(c =>
+                    c.FechaHora >= fechaSeleccionada &&
+                    c.FechaHora < diaSiguiente);
+            }
+            // SI NO HAY FECHA NI BUSQUEDA, MOSTRAR LAS CITAS DE HOY
+            else if (string.IsNullOrWhiteSpace(busqueda))
+            {
+                var manana = hoy.AddDays(1);
+
+                consulta = consulta.Where(c =>
+                    c.FechaHora >= hoy &&
+                    c.FechaHora < manana);
+            }
+
+            // FILTRAR POR CI O NOMBRE DEL PACIENTE
+            if (!string.IsNullOrWhiteSpace(busqueda))
+            {
+                busqueda = busqueda.Trim();
+
+                consulta = consulta.Where(c =>
+                    c.IdPacienteNavigation.Ci.Contains(busqueda) ||
+                    (c.IdPacienteNavigation.Nombres + " " +
+                     (c.IdPacienteNavigation.PrimerApellido ?? "") + " " +
+                     (c.IdPacienteNavigation.SegundoApellido ?? ""))
+                     .Contains(busqueda));
+            }
+
+            var citas = await consulta
                 .Include(c => c.IdPacienteNavigation)
                 .Include(c => c.IdDoctorNavigation)
                     .ThenInclude(d => d.IdEspecialidadNavigation)
-                .OrderBy(c => c.FechaHora)
+                .OrderByDescending(c => c.FechaHora)
                 .ToListAsync();
+
+            ViewBag.Busqueda = busqueda;
+            ViewBag.Fecha = fecha?.ToString("yyyy-MM-dd");
 
             return View(citas);
         }

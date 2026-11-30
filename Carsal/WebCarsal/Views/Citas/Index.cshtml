@@ -2,6 +2,11 @@
 
 @{
     ViewData["Title"] = "Citas";
+    var busqueda = ViewBag.Busqueda as string;
+    var fechaSeleccionada = ViewBag.Fecha as string;
+    bool estaBuscando = !string.IsNullOrWhiteSpace(busqueda);
+    bool estaFiltrandoFecha = !string.IsNullOrWhiteSpace(fechaSeleccionada);
+    bool hayFiltros = estaBuscando || estaFiltrandoFecha;
 }
 
 <style>
@@ -139,7 +144,22 @@
             </h2>
 
             <p class="subtitulo mb-0">
-                Citas programadas para el día @DateTime.Today.ToString("dd/MM/yyyy")
+                @if (estaBuscando && estaFiltrandoFecha)
+                {
+                    <span>Citas de @fechaSeleccionada para el paciente: @busqueda</span>
+                }
+                else if (estaBuscando)
+                {
+                    <span>Historial de citas del paciente: @busqueda</span>
+                }
+                else if (estaFiltrandoFecha)
+                {
+                    <span>Citas programadas para el día @DateTime.Parse(fechaSeleccionada).ToString("dd/MM/yyyy")</span>
+                }
+                else
+                {
+                    <span>Citas programadas para el día @DateTime.Today.ToString("dd/MM/yyyy")</span>
+                }
             </p>
         </div>
 
@@ -175,10 +195,78 @@
     <div class="card shadow-sm">
 
         <div class="card-header py-3">
-            <h5 class="mb-0 fw-bold" style="color: #164B50;">
-                <i class="bi bi-calendar2-week me-2" style="color: #176B68;"></i>
-                Citas del día
-            </h5>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <h5 class="mb-0 fw-bold" style="color: #164B50;">
+                    <i class="bi bi-calendar2-week me-2" style="color: #176B68;"></i>
+
+                    @if (hayFiltros)
+                    {
+                        <span>Consulta de citas</span>
+                    }
+                    else
+                    {
+                        <span>Citas del día</span>
+                    }
+                </h5>
+
+            </div>
+
+            <!-- BUSQUEDA POR PACIENTE Y FECHA -->
+            <form asp-controller="Citas" asp-action="Index" method="get"
+                  class="mt-3">
+
+                <div class="row g-2 align-items-center">
+
+                    <div class="col-lg-5 col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search" style="color: #176B68;"></i>
+                            </span>
+
+                            <input type="text"
+                                   name="busqueda"
+                                   value="@busqueda"
+                                   class="form-control"
+                                   placeholder="Buscar por CI o nombre del paciente..." />
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-calendar3" style="color: #176B68;"></i>
+                            </span>
+
+                            <input type="date"
+                                   name="fecha"
+                                   value="@fechaSeleccionada"
+                                   class="form-control"
+                                   aria-label="Seleccionar fecha para consultar citas" />
+                        </div>
+                    </div>
+
+                    <div class="col-lg-auto col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-citas px-3">
+                            <i class="bi bi-search me-1"></i>
+                            Buscar
+                        </button>
+
+                        @if (hayFiltros)
+                        {
+                            <a asp-controller="Citas"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary px-3">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Limpiar
+                            </a>
+                        }
+                    </div>
+
+                </div>
+            </form>
+
         </div>
 
         <div class="card-body p-0">
@@ -275,13 +363,26 @@
                                 <td colspan="7" class="text-center py-5">
                                     <i class="bi bi-calendar-x text-muted" style="font-size: 40px;"></i>
 
-                                    <p class="fw-semibold mt-2 mb-1">
-                                        No hay citas programadas para hoy
-                                    </p>
+                                    @if (hayFiltros)
+                                    {
+                                        <p class="fw-semibold mt-2 mb-1">
+                                            No se encontraron citas con los filtros seleccionados
+                                        </p>
 
-                                    <p class="text-muted mb-0">
-                                        Puede registrar una nueva cita con el botón Nueva cita.
-                                    </p>
+                                        <p class="text-muted mb-0">
+                                            Comprueba el paciente o la fecha seleccionada e inténtalo nuevamente.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="fw-semibold mt-2 mb-1">
+                                            No hay citas programadas para hoy
+                                        </p>
+
+                                        <p class="text-muted mb-0">
+                                            Puede registrar una nueva cita con el botón Nueva cita.
+                                        </p>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -293,7 +394,15 @@
         </div>
 
         <div class="card-footer py-3 text-muted">
-            Total de citas del día:
+            @if (hayFiltros)
+            {
+                <span>Total de citas encontradas: </span>
+            }
+            else
+            {
+                <span>Total de citas del día: </span>
+            }
+
             <strong style="color: #176B68;">@Model.Count()</strong>
         </div>
 

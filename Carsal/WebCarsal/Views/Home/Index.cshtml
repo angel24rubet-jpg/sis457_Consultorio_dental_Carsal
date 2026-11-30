@@ -26,13 +26,29 @@
             padding-bottom: 175px;
         }
 
+    /* FONDOS DE LAS DIAPOSITIVAS */
+
     .slide-contenido {
         min-height: 475px;
         display: flex;
         align-items: center;
         position: relative;
         overflow: hidden;
-        background: linear-gradient(115deg, #003B46 0%, #07515A 58%, #20B8B0 100%);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .slide-fondo-uno {
+        background-image: linear-gradient(90deg, rgba(0, 59, 70, .82) 0%, rgba(0, 59, 70, .67) 55%, rgba(0, 59, 70, .42) 100%), url('/images/baner1.png');
+    }
+
+    .slide-fondo-dos {
+        background-image: linear-gradient(90deg, rgba(0, 59, 70, .82) 0%, rgba(0, 59, 70, .65) 55%, rgba(0, 59, 70, .40) 100%), url('/images/baner2.png');
+    }
+
+    .slide-fondo-tres {
+        background-image: linear-gradient(90deg, rgba(0, 59, 70, .82) 0%, rgba(0, 59, 70, .65) 55%, rgba(0, 59, 70, .40) 100%), url('/images/baner3.png');
     }
 
     .slide-texto {
@@ -55,6 +71,7 @@
         font-size: 2rem;
         font-weight: 700;
         margin-bottom: 16px;
+        color: #FFFFFF;
     }
 
     .slide-texto p {
@@ -64,6 +81,8 @@
         color: #E1F4F3;
         margin-bottom: 24px;
     }
+
+    /* BOTONES: SE CONSERVA EL DISEÑO ORIGINAL */
 
     .btn-slide {
         display: inline-flex;
@@ -84,65 +103,6 @@
             color: #003B46;
             transform: translateY(-3px);
         }
-
-    /* ILUSTRACION DEL CARRUSEL */
-
-    .slide-visual {
-        position: absolute;
-        right: 0;
-        top: 0;
-        width: 47%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background: linear-gradient(145deg, #D9F3F0, #FFFFFF);
-        clip-path: ellipse(85% 100% at 88% 50%);
-    }
-
-    .visual-circulo {
-        width: 390px;
-        height: 390px;
-        border-radius: 50%;
-        background: linear-gradient(145deg, #FFFFFF, #C6EFEB);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 15px 45px rgba(0, 59, 70, .12);
-    }
-
-        .visual-circulo i {
-            font-size: 170px;
-            color: #20B8B0;
-        }
-
-        .visual-circulo .visual-secundario {
-            position: absolute;
-            font-size: 65px;
-            color: #07515A;
-            transform: translate(100px, 100px);
-        }
-
-    /* SEGUNDA DIAPOSITIVA */
-
-    .slide-dos .slide-contenido {
-        background: linear-gradient(115deg, #123C46 0%, #176B68 65%, #20B8B0 100%);
-    }
-
-    .slide-dos .visual-circulo {
-        background: linear-gradient(145deg, #FFFFFF, #D9F3F0);
-    }
-
-    /* TERCERA DIAPOSITIVA */
-
-    .slide-tres .slide-contenido {
-        background: linear-gradient(115deg, #003B46 0%, #07515A 55%, #176B68 100%);
-    }
-
-    .slide-tres .visual-circulo {
-        background: linear-gradient(145deg, #FFFFFF, #D9F3F0);
-    }
 
     /* TARJETAS FIJAS */
 
@@ -270,15 +230,6 @@
             width: 65%;
             padding: 30px 45px;
         }
-
-        .visual-circulo {
-            width: 280px;
-            height: 280px;
-        }
-
-            .visual-circulo i {
-                font-size: 120px;
-            }
     }
 
     @@media (max-width: 650px) {
@@ -305,8 +256,10 @@
             max-width: 240px;
         }
 
-        .slide-visual {
-            display: none;
+        .slide-fondo-uno,
+        .slide-fondo-dos,
+        .slide-fondo-tres {
+            background-position: center;
         }
 
         .modulos-inicio {
@@ -368,7 +321,7 @@
 
             <!-- DIAPOSITIVA 1 -->
             <div class="carousel-item active">
-                <div class="slide-contenido">
+                <div class="slide-contenido slide-fondo-uno">
 
                     <div class="slide-texto">
 
@@ -390,19 +343,12 @@
 
                     </div>
 
-                    <div class="slide-visual">
-                        <div class="visual-circulo">
-                            <i class="bi bi-hospital"></i>
-                            <i class="bi bi-heart-pulse-fill visual-secundario"></i>
-                        </div>
-                    </div>
-
                 </div>
             </div>
 
             <!-- DIAPOSITIVA 2 -->
             <div class="carousel-item slide-dos">
-                <div class="slide-contenido">
+                <div class="slide-contenido slide-fondo-dos">
 
                     <div class="slide-texto">
 
@@ -423,19 +369,12 @@
 
                     </div>
 
-                    <div class="slide-visual">
-                        <div class="visual-circulo">
-                            <i class="bi bi-people-fill"></i>
-                            <i class="bi bi-clipboard2-pulse-fill visual-secundario"></i>
-                        </div>
-                    </div>
-
                 </div>
             </div>
 
             <!-- DIAPOSITIVA 3 -->
             <div class="carousel-item slide-tres">
-                <div class="slide-contenido">
+                <div class="slide-contenido slide-fondo-tres">
 
                     <div class="slide-texto">
 
@@ -454,13 +393,6 @@
                             Consultar citas
                         </a>
 
-                    </div>
-
-                    <div class="slide-visual">
-                        <div class="visual-circulo">
-                            <i class="bi bi-calendar2-check-fill"></i>
-                            <i class="bi bi-cash-coin visual-secundario"></i>
-                        </div>
                     </div>
 
                 </div>
