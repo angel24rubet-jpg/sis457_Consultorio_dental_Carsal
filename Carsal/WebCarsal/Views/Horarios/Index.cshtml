@@ -1,0 +1,358 @@
+﻿@model WebCarsal.Models.HorarioFormViewModel
+@using WebCarsal.Controllers
+
+@{
+    ViewData["Title"] = "Horarios de doctores";
+
+    var turnos = ViewBag.Turnos as List<HorarioDoctor> ?? new List<HorarioDoctor>();
+    var doctor = ViewBag.Doctor as Doctor;
+    var dias = HorariosController.NombresDias;
+
+    // Horas de atención por semana
+    double horasSemana = turnos.Sum(t => (t.HoraFin - t.HoraInicio).TotalHours);
+}
+
+<style>
+    .horarios-page {
+        color: #263F42;
+    }
+
+        .horarios-page .titulo-principal {
+            color: #164B50;
+            font-weight: 700;
+        }
+
+        .horarios-page .subtitulo {
+            color: #718589;
+        }
+
+        .horarios-page .card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .horarios-page .card-header {
+            background: #FFFFFF;
+        }
+
+        .horarios-page .form-control,
+        .horarios-page .form-select {
+            border-color: #D6E3E2;
+        }
+
+            .horarios-page .form-control:focus,
+            .horarios-page .form-select:focus {
+                border-color: #20B8B0;
+                box-shadow: 0 0 0 .2rem rgba(32, 184, 176, .15);
+            }
+
+    .btn-horario {
+        background-color: #176B68;
+        border: 1px solid #176B68;
+        color: #FFFFFF;
+    }
+
+        .btn-horario:hover {
+            background-color: #164B50;
+            border-color: #164B50;
+            color: #FFFFFF;
+        }
+
+    .resumen-doctor {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+    }
+
+    .resumen-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #D9F3F0;
+        color: #148C86;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .dato-semana {
+        background: #F4FAFA;
+        border-radius: 10px;
+        padding: 10px 14px;
+        text-align: center;
+    }
+
+        .dato-semana strong {
+            display: block;
+            font-size: 1.3rem;
+            color: #164B50;
+        }
+
+        .dato-semana span {
+            font-size: .78rem;
+            color: #718589;
+        }
+
+    .fila-dia {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        border-top: 1px solid #EEF4F4;
+    }
+
+        .fila-dia:first-child {
+            border-top: none;
+        }
+
+        .fila-dia.hoy {
+            background: #F2FBFA;
+        }
+
+    .nombre-dia {
+        width: 110px;
+        min-width: 110px;
+        font-weight: 700;
+        color: #164B50;
+    }
+
+    .turnos-dia {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .chip-turno {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #D9F3F0;
+        color: #0F5F5B;
+        border-radius: 20px;
+        padding: 5px 6px 5px 14px;
+        font-weight: 600;
+        font-size: .88rem;
+    }
+
+        .chip-turno a,
+        .chip-turno button {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            background: #FFFFFF;
+            color: #176B68;
+            text-decoration: none;
+        }
+
+        .chip-turno button {
+            color: #C0392B;
+        }
+
+        .chip-turno a:hover {
+            background: #176B68;
+            color: #FFFFFF;
+        }
+
+        .chip-turno button:hover {
+            background: #C0392B;
+            color: #FFFFFF;
+        }
+
+    .sin-turno {
+        color: #9AABAD;
+        font-size: .9rem;
+    }
+</style>
+
+<div class="container-fluid horarios-page py-3">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="titulo-principal mb-1">Horarios de doctores</h2>
+            <p class="subtitulo mb-0">Días y horas de atención de cada doctor</p>
+        </div>
+
+        <a asp-controller="Home" asp-action="Index" asp-fragment="disponibilidad"
+           class="btn btn-outline-secondary px-3 py-2 rounded-3">
+            <i class="bi bi-clock-history me-1"></i> Ver disponibilidad
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- ELEGIR DOCTOR -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-3">
+            <form asp-action="Index" method="get" id="formDoctor">
+                <label class="form-label fw-semibold" style="color:#164B50">Doctor</label>
+                <select name="idDoctor" class="form-select"
+                        asp-items="ViewBag.Doctores"
+                        onchange="document.getElementById('formDoctor').submit()">
+                </select>
+            </form>
+        </div>
+    </div>
+
+    @if (doctor == null)
+    {
+        <div class="alert alert-info">No hay doctores activos registrados.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- FORMULARIO: AGREGAR TURNO -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header py-3">
+                        <h5 class="mb-0 fw-bold" style="color:#164B50">
+                            <i class="bi bi-plus-circle-fill me-2" style="color:#176B68"></i>
+                            Agregar turno
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+                        <form asp-action="Create" method="post">
+                            <input type="hidden" asp-for="IdDoctor" />
+
+                            <div class="mb-3">
+                                <label asp-for="DiaSemana" class="form-label fw-semibold"></label>
+                                <select asp-for="DiaSemana" class="form-select">
+                                    @for (byte d = 1; d <= 7; d++)
+                                    {
+                                        <option value="@d">@dias[d]</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="DiaSemana" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label asp-for="HoraInicio" class="form-label fw-semibold"></label>
+                                    <input asp-for="HoraInicio" type="time" class="form-control" min="07:00" max="20:00" />
+                                    <span asp-validation-for="HoraInicio" class="text-danger small"></span>
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="HoraFin" class="form-label fw-semibold"></label>
+                                    <input asp-for="HoraFin" type="time" class="form-control" min="07:00" max="20:00" />
+                                    <span asp-validation-for="HoraFin" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <p class="small text-muted">
+                                <i class="bi bi-info-circle"></i>
+                                Entre 07:00 y 20:00, mínimo 1 hora y sin cruzarse con otro turno del mismo día.
+                            </p>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-horario">
+                                    <i class="bi bi-save me-1"></i> Guardar turno
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HORARIO SEMANAL -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header py-3">
+                        <div class="resumen-doctor">
+                            <div class="resumen-avatar"><i class="bi bi-person-badge"></i></div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-0 fw-bold" style="color:#164B50">
+                                    Dr(a). @doctor.Nombres @doctor.Apellidos
+                                </h5>
+                                <small class="text-muted">@doctor.IdEspecialidadNavigation.Nombre</small>
+                            </div>
+                            <div class="dato-semana">
+                                <strong>@turnos.Select(t => t.DiaSemana).Distinct().Count()</strong>
+                                <span>días</span>
+                            </div>
+                            <div class="dato-semana">
+                                <strong>@horasSemana</strong>
+                                <span>horas / semana</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-0">
+                        @for (byte d = 1; d <= 7; d++)
+                        {
+                            var turnosDia = turnos.Where(t => t.DiaSemana == d).ToList();
+                            bool esHoy = d == (byte)(((int)DateTime.Today.DayOfWeek + 6) % 7 + 1);
+
+                            <div class="fila-dia @(esHoy ? "hoy" : "")">
+                                <div class="nombre-dia">
+                                    @dias[d]
+                                    @if (esHoy)
+                                    {
+                                        <span class="badge bg-info text-dark ms-1">hoy</span>
+                                    }
+                                </div>
+
+                                <div class="turnos-dia">
+                                    @if (!turnosDia.Any())
+                                    {
+                                        <span class="sin-turno">No atiende</span>
+                                    }
+
+                                    @foreach (var t in turnosDia)
+                                    {
+                                        string textoTurno = t.HoraInicio.ToString("HH:mm") + " - " + t.HoraFin.ToString("HH:mm");
+
+                                        <span class="chip-turno">
+                                            @textoTurno
+
+                                            <a asp-action="Edit" asp-route-id="@t.Id" title="Editar">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+
+                                            <form asp-action="Eliminar" asp-route-id="@t.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('¿Eliminar el turno del @dias[d] @textoTurno?');">
+                                                <button type="submit" title="Eliminar">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </form>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

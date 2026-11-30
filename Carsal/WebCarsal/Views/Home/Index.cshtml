@@ -770,6 +770,11 @@
                 <p>Horario de atención según la tabla HorarioDoctor</p>
             </div>
 
+            <a asp-controller="Horarios" asp-action="Index"
+               class="btn btn-sm text-white ms-auto me-3" style="background:#176B68">
+                <i class="bi bi-gear-fill"></i> Gestionar horarios
+            </a>
+
             <div class="disp-reloj">
                 <span id="relojHora">--:--</span>
                 <small id="relojFecha"></small>
@@ -892,7 +897,7 @@
                 boton.textContent = nombresDias[d] + (d === diaHoy() ? " (hoy)" : "");
                 if (d === diaSeleccionado) boton.classList.add("activo");
 
-                boton.addEventListener("click", function () {
+                boton.addEventListener("click", function() {
                     diaSeleccionado = d;
                     dibujarDias();
                     dibujarLista();
@@ -914,7 +919,7 @@
 
             lista.innerHTML = "";
 
-            doctores.forEach(function (doc) {
+            doctores.forEach(function(doc) {
                 const turnos = doc.turnos
                     .filter(t => t.dia === diaSeleccionado)
                     .map(t => ({ inicio: aMinutos(t.inicio), fin: aMinutos(t.fin) }));
@@ -922,12 +927,12 @@
                 const estado = estadoDoctor(turnos, esHoy);
 
                 let barras = "";
-                turnos.forEach(function (t) {
+                turnos.forEach(function(t) {
                     const izq = porcentaje(t.inicio);
                     const ancho = porcentaje(t.fin) - izq;
                     barras += '<div class="disp-turno" style="left:' + izq + '%;width:' + ancho + '%" ' +
-                              'title="' + aTexto(t.inicio) + ' - ' + aTexto(t.fin) + '">' +
-                              aTexto(t.inicio) + ' - ' + aTexto(t.fin) + '</div>';
+                        'title="' + aTexto(t.inicio) + ' - ' + aTexto(t.fin) + '">' +
+                        aTexto(t.inicio) + ' - ' + aTexto(t.fin) + '</div>';
                 });
 
                 // Línea roja de "ahora" solo en el día de hoy
@@ -939,14 +944,14 @@
                 fila.className = "disp-fila";
                 fila.innerHTML =
                     '<div class="disp-doctor">' +
-                        '<div class="disp-avatar">' + iniciales(doc.nombre) + '</div>' +
-                        '<div><div class="disp-nombre">Dr(a). ' + doc.nombre + '</div>' +
-                        '<div class="disp-especialidad">' + doc.especialidad + '</div></div>' +
+                    '<div class="disp-avatar">' + iniciales(doc.nombre) + '</div>' +
+                    '<div><div class="disp-nombre">Dr(a). ' + doc.nombre + '</div>' +
+                    '<div class="disp-especialidad">' + doc.especialidad + '</div></div>' +
                     '</div>' +
                     '<div class="disp-linea">' + barras + '</div>' +
                     '<div class="disp-estado">' +
-                        '<span class="badge ' + estado.clase + '">' + estado.texto + '</span>' +
-                        '<small>' + estado.detalle + '</small>' +
+                    '<span class="badge ' + estado.clase + '">' + estado.texto + '</span>' +
+                    '<small>' + estado.detalle + '</small>' +
                     '</div>';
 
                 lista.appendChild(fila);
@@ -998,7 +1003,7 @@
         cargarHorarios();
 
         setInterval(actualizarReloj, 1000);           // el reloj cada segundo
-        setInterval(function () {                     // estados y línea roja cada 30 segundos
+        setInterval(function() {                     // estados y línea roja cada 30 segundos
             dibujarLista();
             actualizarResumen();
         }, 30000);
