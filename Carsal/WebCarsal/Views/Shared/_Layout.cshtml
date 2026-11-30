@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WebCarsal.styles.css" asp-append-version="true" />
+    <link rel="icon" type="image/png" href="~/images/icono-carsal.png" asp-append-version="true" />
 
     <style>
         :root {
@@ -175,38 +176,44 @@
                 margin-right: 5px;
             }
 
+        /* ASTERISCO DE CAMPOS OBLIGATORIOS */
+
+        .carsal-required-asterisk {
+            color: #dc3545;
+            margin-left: 3px;
+            font-weight: 600;
+        }
+
         /* RESPONSIVE */
 
         @@media (max-width: 768px) {
-            .sidebar-brand
+            .sidebar-brand {
+                min-height: 120px;
+                padding: 15px 10px;
+            }
 
-        {
-            min-height: 120px;
-            padding: 15px 10px;
+                .sidebar-brand img {
+                    max-width: 155px;
+                }
+
+            .topbar {
+                padding: 13px 16px;
+            }
+
+            .topbar-title h6 {
+                font-size: 1.15rem;
+            }
+
+            .content-area {
+                padding: 15px;
+            }
+
+            .main-footer {
+                flex-direction: column;
+                gap: 6px;
+            }
         }
-
-        .sidebar-brand img {
-            max-width: 155px;
-        }
-
-        .topbar {
-            padding: 13px 16px;
-        }
-
-        .topbar-title h6 {
-            font-size: 1.15rem;
-        }
-
-        .content-area {
-            padding: 15px;
-        }
-
-        .main-footer {
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        }</style>
+    </style>
 </head>
 
 <body>
@@ -353,6 +360,41 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        function marcarCamposObligatorios() {
+            document.querySelectorAll('label[for]').forEach(label => {
+                const campo = document.getElementById(label.htmlFor);
+
+                if (!campo) return;
+
+                const esObligatorio =
+                    campo.hasAttribute('required') ||
+                    campo.hasAttribute('data-val-required');
+
+                if (esObligatorio &&
+                    !label.querySelector('.carsal-required-asterisk')) {
+
+                    const asterisco = document.createElement('span');
+                    asterisco.className = 'carsal-required-asterisk';
+                    asterisco.textContent = '*';
+
+                    label.appendChild(asterisco);
+                }
+            });
+        }
+
+        // Ejecutar al cargar la pagina
+        marcarCamposObligatorios();
+
+        // Detectar formularios y modales agregados dinamicamente
+        const observador = new MutationObserver(marcarCamposObligatorios);
+
+        observador.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    </script>
 
 </body>
 </html>
