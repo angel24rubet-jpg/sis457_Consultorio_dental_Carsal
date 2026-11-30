@@ -15,6 +15,8 @@ public partial class Doctor
 
     public string? Celular { get; set; }
 
+    public int IdEspecialidad { get; set; }
+
     public string? Direccion { get; set; }
 
     public bool Estado { get; set; }
@@ -26,8 +28,6 @@ public partial class Doctor
     public int? IdUsuarioModificacion { get; set; }
 
     public DateTime? FechaModificacion { get; set; }
-
-    public int IdEspecialidad { get; set; }
 
     public virtual ICollection<Cita> Cita { get; set; } = new List<Cita>();
 

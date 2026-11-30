@@ -25,9 +25,9 @@ public partial class Paciente
 
     public bool Estado { get; set; }
 
-    public DateTime FechaRegistro { get; set; }
-
     public int? IdUsuarioRegistro { get; set; }
+
+    public DateTime FechaRegistro { get; set; }
 
     public int? IdUsuarioModificacion { get; set; }
 

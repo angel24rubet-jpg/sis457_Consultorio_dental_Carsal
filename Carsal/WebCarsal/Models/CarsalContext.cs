@@ -37,13 +37,13 @@ public partial class CarsalContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=LabConsultorioDental_Carsal;Trusted_Connection=True;TrustServerCertificate=True");
+        => optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=FinalCarsal;Trusted_Connection=True;TrustServerCertificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Cita>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Cita__394B0202CE1F59A3");
+            entity.HasKey(e => e.Id).HasName("pk_Cita");
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Estado)
@@ -87,7 +87,7 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<DetallePago>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__DetalleP__9FD1381C68A7EEA1");
+            entity.HasKey(e => e.Id).HasName("pk_DetallePago");
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Cantidad).HasColumnName("cantidad");
@@ -113,9 +113,9 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<Doctor>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Doctor__F838DB3E987117F7");
+            entity.HasKey(e => e.Id).HasName("pk_Doctor");
 
-            entity.HasIndex(e => e.Ci, "UQ__Doctor__32149A5A3DBEA9F3").IsUnique();
+            entity.HasIndex(e => e.Ci, "uq_Doctor_Ci").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Apellidos)
@@ -168,9 +168,9 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<Especialidad>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Especial__693FA0AF598C538A");
+            entity.HasKey(e => e.Id).HasName("pk_Especialidad");
 
-            entity.HasIndex(e => e.Nombre, "UQ__Especial__75E3EFCF20716B85").IsUnique();
+            entity.HasIndex(e => e.Nombre, "uq_Especialidad_Nombre").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Descripcion)
@@ -205,7 +205,7 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<HistorialClinico>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Historia__9CC7DBB4B701BC8A");
+            entity.HasKey(e => e.Id).HasName("pk_HistorialClinico");
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Diagnostico)
@@ -292,9 +292,9 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<Paciente>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Paciente__C93DB49B0DCDA1C5");
+            entity.HasKey(e => e.Id).HasName("pk_Paciente");
 
-            entity.HasIndex(e => e.Ci, "UQ__Paciente__32149A5A958D83DA").IsUnique();
+            entity.HasIndex(e => e.Ci, "uq_Paciente_Ci").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Celular)
@@ -350,7 +350,7 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<Pago>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Pago__FC851A3A3A42E32A");
+            entity.HasKey(e => e.Id).HasName("pk_Pago");
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Concepto)
@@ -396,9 +396,9 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<Servicio>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Servicio__2DCCF9A207AEE0DE");
+            entity.HasKey(e => e.Id).HasName("pk_Servicio");
 
-            entity.HasIndex(e => e.Nombre, "UQ__Servicio__75E3EFCFFE2FBA9C").IsUnique();
+            entity.HasIndex(e => e.Nombre, "uq_Servicio_Nombre").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Descripcion)
@@ -436,9 +436,9 @@ public partial class CarsalContext : DbContext
 
         modelBuilder.Entity<Usuario>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Usuario__5B65BF975059F2E0");
+            entity.HasKey(e => e.Id).HasName("pk_Usuario");
 
-            entity.HasIndex(e => e.NombreUsuario, "UQ__Usuario__6B0F5AE0CAC90DA0").IsUnique();
+            entity.HasIndex(e => e.NombreUsuario, "uq_Usuario_NombreUsuario").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.ClaveHash)
