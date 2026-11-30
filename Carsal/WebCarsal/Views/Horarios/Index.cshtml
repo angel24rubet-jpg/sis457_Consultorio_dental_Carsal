@@ -8,7 +8,7 @@
     var doctor = ViewBag.Doctor as Doctor;
     var dias = HorariosController.NombresDias;
 
-    // Horas de atención por semana
+    // Horas de atencion por semana
     double horasSemana = turnos.Sum(t => (t.HoraFin - t.HoraInicio).TotalHours);
 }
 
@@ -226,13 +226,13 @@
     {
         <div class="row g-4">
 
-            <!-- FORMULARIO: AGREGAR TURNO -->
+            <!-- FORMULARIO: AGREGAR HORARIO -->
             <div class="col-lg-4">
                 <div class="card shadow-sm">
                     <div class="card-header py-3">
                         <h5 class="mb-0 fw-bold" style="color:#164B50">
                             <i class="bi bi-plus-circle-fill me-2" style="color:#176B68"></i>
-                            Agregar turno
+                            Agregar horario
                         </h5>
                     </div>
 
@@ -243,7 +243,7 @@
                             <div class="mb-3">
                                 <label asp-for="DiaSemana" class="form-label fw-semibold"></label>
                                 <select asp-for="DiaSemana" class="form-select">
-                                    @for (byte d = 1; d <= 7; d++)
+                                    @for (byte d = 1; d <= 6; d++)
                                     {
                                         <option value="@d">@dias[d]</option>
                                     }
@@ -254,24 +254,28 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <label asp-for="HoraInicio" class="form-label fw-semibold"></label>
-                                    <input asp-for="HoraInicio" type="time" class="form-control" min="07:00" max="20:00" />
+                                    <input asp-for="HoraInicio" type="time"
+                                           class="form-control" min="08:00" max="20:00" readonly />
                                     <span asp-validation-for="HoraInicio" class="text-danger small"></span>
                                 </div>
+
                                 <div class="col-6">
                                     <label asp-for="HoraFin" class="form-label fw-semibold"></label>
-                                    <input asp-for="HoraFin" type="time" class="form-control" min="07:00" max="20:00" />
+                                    <input asp-for="HoraFin" type="time"
+                                           class="form-control" min="08:00" max="20:00" readonly />
                                     <span asp-validation-for="HoraFin" class="text-danger small"></span>
                                 </div>
                             </div>
 
                             <p class="small text-muted">
                                 <i class="bi bi-info-circle"></i>
-                                Entre 07:00 y 20:00, mínimo 1 hora y sin cruzarse con otro turno del mismo día.
+                                Jornada continua de 08:00 a 20:00, de lunes a sábado.
+                                Un solo horario por día.
                             </p>
 
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-horario">
-                                    <i class="bi bi-save me-1"></i> Guardar turno
+                                    <i class="bi bi-save me-1"></i> Guardar horario
                                 </button>
                             </div>
                         </form>
@@ -284,17 +288,22 @@
                 <div class="card shadow-sm">
                     <div class="card-header py-3">
                         <div class="resumen-doctor">
-                            <div class="resumen-avatar"><i class="bi bi-person-badge"></i></div>
+                            <div class="resumen-avatar">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+
                             <div class="flex-grow-1">
                                 <h5 class="mb-0 fw-bold" style="color:#164B50">
                                     Dr(a). @doctor.Nombres @doctor.Apellidos
                                 </h5>
                                 <small class="text-muted">@doctor.IdEspecialidadNavigation.Nombre</small>
                             </div>
+
                             <div class="dato-semana">
                                 <strong>@turnos.Select(t => t.DiaSemana).Distinct().Count()</strong>
                                 <span>días</span>
                             </div>
+
                             <div class="dato-semana">
                                 <strong>@horasSemana</strong>
                                 <span>horas / semana</span>
@@ -311,6 +320,7 @@
                             <div class="fila-dia @(esHoy ? "hoy" : "")">
                                 <div class="nombre-dia">
                                     @dias[d]
+
                                     @if (esHoy)
                                     {
                                         <span class="badge bg-info text-dark ms-1">hoy</span>
@@ -325,7 +335,9 @@
 
                                     @foreach (var t in turnosDia)
                                     {
-                                        string textoTurno = t.HoraInicio.ToString("HH:mm") + " - " + t.HoraFin.ToString("HH:mm");
+                                        string textoTurno =
+                                        t.HoraInicio.ToString("HH:mm") + " - " +
+                                        t.HoraFin.ToString("HH:mm");
 
                                         <span class="chip-turno">
                                             @textoTurno
@@ -334,8 +346,12 @@
                                                 <i class="bi bi-pencil-fill"></i>
                                             </a>
 
-                                            <form asp-action="Eliminar" asp-route-id="@t.Id" method="post" class="d-inline"
-                                                  onsubmit="return confirm('¿Eliminar el turno del @dias[d] @textoTurno?');">
+                                            <form asp-action="Eliminar"
+                                                  asp-route-id="@t.Id"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('¿Eliminar el horario del @dias[d] @textoTurno?');">
+
                                                 <button type="submit" title="Eliminar">
                                                     <i class="bi bi-trash-fill"></i>
                                                 </button>
