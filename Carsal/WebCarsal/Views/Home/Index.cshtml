@@ -1,8 +1,488 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    .inicio-carsal {
+        color: #263F42;
+    }
+
+    /* CARRUSEL */
+
+    .carrusel-carsal {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(18, 60, 70, .12);
+        background: #EAF6F7;
+    }
+
+        .carrusel-carsal .carousel-inner {
+            border-radius: 20px;
+        }
+
+        .carrusel-carsal .carousel-item {
+            min-height: 650px;
+            padding-bottom: 175px;
+        }
+
+    /* FONDOS DE LAS DIAPOSITIVAS */
+
+    .slide-contenido {
+        min-height: 475px;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .slide-fondo-uno {
+        background-image: linear-gradient(90deg, rgba(0, 59, 70, .82) 0%, rgba(0, 59, 70, .67) 55%, rgba(0, 59, 70, .42) 100%), url('/images/baner1.png');
+    }
+
+    .slide-fondo-dos {
+        background-image: linear-gradient(90deg, rgba(0, 59, 70, .82) 0%, rgba(0, 59, 70, .65) 55%, rgba(0, 59, 70, .40) 100%), url('/images/baner2.png');
+    }
+
+    .slide-fondo-tres {
+        background-image: linear-gradient(90deg, rgba(0, 59, 70, .82) 0%, rgba(0, 59, 70, .65) 55%, rgba(0, 59, 70, .40) 100%), url('/images/baner3.png');
+    }
+
+    .slide-texto {
+        position: relative;
+        z-index: 2;
+        width: 55%;
+        padding: 35px 55px;
+        color: white;
+    }
+
+    .slide-logo {
+        width: 100%;
+        max-width: 340px;
+        max-height: 210px;
+        object-fit: contain;
+        margin-bottom: 18px;
+    }
+
+    .slide-texto h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        color: #FFFFFF;
+    }
+
+    .slide-texto p {
+        max-width: 510px;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: #E1F4F3;
+        margin-bottom: 24px;
+    }
+
+    /* BOTONES: SE CONSERVA EL DISEÑO ORIGINAL */
+
+    .btn-slide {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: white;
+        color: #07515A;
+        border: 1px solid white;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .25s ease;
+    }
+
+        .btn-slide:hover {
+            background: #D9F3F0;
+            color: #003B46;
+            transform: translateY(-3px);
+        }
+
+    /* TARJETAS FIJAS */
+
+    .modulos-inicio {
+        position: absolute;
+        z-index: 5;
+        left: 5%;
+        right: 5%;
+        bottom: 65px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+    }
+
+    .modulo-card {
+        min-height: 112px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 17px;
+        background: #FFFFFF;
+        border: 1px solid #E5EEEE;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0, 40, 50, .15);
+        color: #263F42;
+        text-decoration: none;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+        .modulo-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px rgba(0, 40, 50, .22);
+            color: #123C46;
+        }
+
+    .modulo-icono {
+        min-width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #D9F3F0;
+        color: #20AFA9;
+        border-radius: 13px;
+        font-size: 27px;
+    }
+
+    .modulo-card h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0 0 7px;
+        color: #123C46;
+    }
+
+    .modulo-card p {
+        font-size: .83rem;
+        line-height: 1.4;
+        margin: 0;
+        color: #657A7D;
+    }
+
+    /* CONTROLES */
+
+    .carrusel-carsal .carousel-control-prev,
+    .carrusel-carsal .carousel-control-next {
+        z-index: 6;
+        width: 55px;
+        height: 55px;
+        top: 40%;
+        bottom: auto;
+        margin: 0 15px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        opacity: 1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+    }
+
+    .carrusel-carsal .carousel-control-prev-icon,
+    .carrusel-carsal .carousel-control-next-icon {
+        filter: invert(1);
+        width: 20px;
+        height: 20px;
+    }
+
+    .carrusel-carsal .carousel-indicators {
+        z-index: 7;
+        bottom: 15px;
+        margin-bottom: 0;
+    }
+
+        .carrusel-carsal .carousel-indicators [data-bs-target] {
+            width: 13px;
+            height: 13px;
+            border: 0;
+            border-radius: 50%;
+            background-color: #B9C9CC;
+            opacity: 1;
+            margin: 0 5px;
+        }
+
+        .carrusel-carsal .carousel-indicators .active {
+            width: 28px;
+            border-radius: 10px;
+            background-color: #20B8B0;
+        }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 1100px) {
+        .modulos-inicio {
+            grid-template-columns: repeat(2, 1fr);
+            bottom: 45px;
+        }
+
+        .carrusel-carsal .carousel-item {
+            min-height: 730px;
+            padding-bottom: 260px;
+        }
+
+        .slide-contenido {
+            min-height: 470px;
+        }
+
+        .slide-texto {
+            width: 65%;
+            padding: 30px 45px;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .carrusel-carsal .carousel-item {
+            min-height: 950px;
+            padding-bottom: 420px;
+        }
+
+        .slide-contenido {
+            min-height: 530px;
+            align-items: flex-start;
+        }
+
+        .slide-texto {
+            width: 100%;
+            padding: 35px 30px;
+        }
+
+            .slide-texto h2 {
+                font-size: 1.5rem;
+            }
+
+        .slide-logo {
+            max-width: 240px;
+        }
+
+        .slide-fondo-uno,
+        .slide-fondo-dos,
+        .slide-fondo-tres {
+            background-position: center;
+        }
+
+        .modulos-inicio {
+            grid-template-columns: 1fr;
+            bottom: 45px;
+            left: 7%;
+            right: 7%;
+            gap: 10px;
+        }
+
+        .modulo-card {
+            min-height: 82px;
+            padding: 12px;
+        }
+
+        .modulo-icono {
+            min-width: 45px;
+            height: 45px;
+            font-size: 22px;
+        }
+
+        .carrusel-carsal .carousel-control-prev,
+        .carrusel-carsal .carousel-control-next {
+            top: 48%;
+            width: 40px;
+            height: 40px;
+        }
+    }
+</style>
+
+<div class="container-fluid inicio-carsal">
+
+    <div id="carruselCarsal"
+         class="carousel slide carousel-fade carrusel-carsal"
+         data-bs-ride="carousel"
+         data-bs-interval="3000">
+
+        <!-- INDICADORES DEL CARRUSEL -->
+        <div class="carousel-indicators">
+            <button type="button"
+                    data-bs-target="#carruselCarsal"
+                    data-bs-slide-to="0"
+                    class="active"
+                    aria-current="true"
+                    aria-label="Diapositiva 1"></button>
+
+            <button type="button"
+                    data-bs-target="#carruselCarsal"
+                    data-bs-slide-to="1"
+                    aria-label="Diapositiva 2"></button>
+
+            <button type="button"
+                    data-bs-target="#carruselCarsal"
+                    data-bs-slide-to="2"
+                    aria-label="Diapositiva 3"></button>
+        </div>
+
+        <div class="carousel-inner">
+
+            <!-- DIAPOSITIVA 1 -->
+            <div class="carousel-item active">
+                <div class="slide-contenido slide-fondo-uno">
+
+                    <div class="slide-texto">
+
+                        <img src="~/images/logo-carsal.png"
+                             alt="Consultorio Dental Carsal"
+                             class="slide-logo" />
+
+                        <h2>Sistema de gestión de consultorio dental</h2>
+
+                        <p>
+                            Administra pacientes, citas, historiales clínicos
+                            y pagos de tu clínica de forma segura, rápida y eficiente.
+                        </p>
+
+                        <a href="#modulos" class="btn-slide">
+                            <i class="bi bi-play-fill"></i>
+                            Ver módulos
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- DIAPOSITIVA 2 -->
+            <div class="carousel-item slide-dos">
+                <div class="slide-contenido slide-fondo-dos">
+
+                    <div class="slide-texto">
+
+                        <h2>Atención organizada para tus pacientes</h2>
+
+                        <p>
+                            Centraliza la información de cada paciente,
+                            consulta sus antecedentes y mantén un seguimiento
+                            ordenado de su atención odontológica.
+                        </p>
+
+                        <a asp-controller="Pacientes"
+                           asp-action="Index"
+                           class="btn-slide">
+                            <i class="bi bi-people-fill"></i>
+                            Gestionar pacientes
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- DIAPOSITIVA 3 -->
+            <div class="carousel-item slide-tres">
+                <div class="slide-contenido slide-fondo-tres">
+
+                    <div class="slide-texto">
+
+                        <h2>Control y administración en un solo lugar</h2>
+
+                        <p>
+                            Organiza tus citas, registra tratamientos,
+                            administra los pagos y facilita el trabajo
+                            diario de tu consultorio dental.
+                        </p>
+
+                        <a asp-controller="Citas"
+                           asp-action="Index"
+                           class="btn-slide">
+                            <i class="bi bi-calendar-check-fill"></i>
+                            Consultar citas
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TARJETAS FIJAS: NO CAMBIAN CON EL CARRUSEL -->
+        <div class="modulos-inicio" id="modulos">
+
+            <a asp-controller="Pacientes"
+               asp-action="Index"
+               class="modulo-card">
+
+                <div class="modulo-icono">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <div>
+                    <h5>Pacientes</h5>
+                    <p>Gestión completa de pacientes</p>
+                </div>
+            </a>
+
+            <a asp-controller="Citas"
+               asp-action="Index"
+               class="modulo-card">
+
+                <div class="modulo-icono">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+
+                <div>
+                    <h5>Citas</h5>
+                    <p>Agenda y control de citas</p>
+                </div>
+            </a>
+
+            <a asp-controller="HistorialClinico"
+               asp-action="Index"
+               class="modulo-card">
+
+                <div class="modulo-icono">
+                    <i class="bi bi-clipboard2-pulse-fill"></i>
+                </div>
+
+                <div>
+                    <h5>Historial clínico</h5>
+                    <p>Registro de tratamientos y diagnósticos</p>
+                </div>
+            </a>
+
+            <a asp-controller="Pagos"
+               asp-action="Index"
+               class="modulo-card">
+
+                <div class="modulo-icono">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <div>
+                    <h5>Pagos</h5>
+                    <p>Control de pagos y facturación</p>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- FLECHA ANTERIOR -->
+        <button class="carousel-control-prev"
+                type="button"
+                data-bs-target="#carruselCarsal"
+                data-bs-slide="prev"
+                aria-label="Anterior">
+
+            <span class="carousel-control-prev-icon"
+                  aria-hidden="true"></span>
+        </button>
+
+        <!-- FLECHA SIGUIENTE -->
+        <button class="carousel-control-next"
+                type="button"
+                data-bs-target="#carruselCarsal"
+                data-bs-slide="next"
+                aria-label="Siguiente">
+
+            <span class="carousel-control-next-icon"
+                  aria-hidden="true"></span>
+        </button>
+
+    </div>
+
 </div>

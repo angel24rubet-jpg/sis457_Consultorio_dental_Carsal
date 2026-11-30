@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,29 +16,126 @@ namespace WebCarsal.Controllers
             _context = context;
         }
 
-        // LISTADO DE HISTORIALES
+        // LISTADO DE HISTORIALES DEL DIA
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
+            var hoy = DateTime.Today;
+            var manana = hoy.AddDays(1);
+
             var historiales = await _context.HistorialClinico
+                .AsNoTracking()
+                .Where(h =>
+                    h.FechaAtencion >= hoy &&
+                    h.FechaAtencion < manana)
                 .Include(h => h.IdPacienteNavigation)
                 .Include(h => h.IdCitaNavigation)
                     .ThenInclude(c => c!.IdDoctorNavigation)
+                        .ThenInclude(d => d.IdEspecialidadNavigation)
                 .OrderByDescending(h => h.FechaAtencion)
                 .ToListAsync();
 
             return View(historiales);
         }
 
+        // BUSCAR TODOS LOS HISTORIALES DE UN PACIENTE
+        [HttpGet]
+        public async Task<IActionResult> BuscarHistoriales(string termino)
+        {
+            if (string.IsNullOrWhiteSpace(termino) || termino.Trim().Length < 2)
+            {
+                return Json(new
+                {
+                    encontrado = false,
+                    mensaje = "Ingrese al menos dos caracteres para buscar.",
+                    historiales = new List<object>()
+                });
+            }
+
+            termino = termino.Trim();
+
+            var resultados = await _context.HistorialClinico
+                .AsNoTracking()
+                .Where(h =>
+                    h.IdPacienteNavigation.Ci.Contains(termino) ||
+                    h.IdPacienteNavigation.Nombres.Contains(termino) ||
+                    (h.IdPacienteNavigation.PrimerApellido != null &&
+                     h.IdPacienteNavigation.PrimerApellido.Contains(termino)) ||
+                    (h.IdPacienteNavigation.SegundoApellido != null &&
+                     h.IdPacienteNavigation.SegundoApellido.Contains(termino)))
+                .OrderByDescending(h => h.FechaAtencion)
+                .Select(h => new
+                {
+                    h.Id,
+                    h.FechaAtencion,
+                    Ci = h.IdPacienteNavigation.Ci,
+                    Nombre = h.IdPacienteNavigation.Nombres + " " +
+                             (h.IdPacienteNavigation.PrimerApellido ?? "") + " " +
+                             (h.IdPacienteNavigation.SegundoApellido ?? ""),
+                    h.Diagnostico,
+                    h.Tratamiento,
+
+                    Doctor = h.IdCitaNavigation != null
+                        ? h.IdCitaNavigation.IdDoctorNavigation.Nombres + " " +
+                          h.IdCitaNavigation.IdDoctorNavigation.Apellidos
+                        : "Sin doctor",
+
+                    Especialidad = h.IdCitaNavigation != null
+                        ? h.IdCitaNavigation.IdDoctorNavigation
+                            .IdEspecialidadNavigation.Nombre
+                        : "Sin especialidad"
+                })
+                .ToListAsync();
+
+            if (resultados.Count == 0)
+            {
+                return Json(new
+                {
+                    encontrado = false,
+                    mensaje = "No se encontraron historiales clínicos para ese paciente.",
+                    historiales = new List<object>()
+                });
+            }
+
+            var historiales = resultados.Select(h => new
+            {
+                id = h.Id,
+                fecha = h.FechaAtencion.ToString("dd/MM/yyyy HH:mm"),
+                ci = h.Ci,
+                paciente = h.Nombre.Trim(),
+                diagnostico = h.Diagnostico,
+                tratamiento = h.Tratamiento,
+                doctor = h.Doctor,
+                especialidad = h.Especialidad
+            }).ToList();
+
+            return Json(new
+            {
+                encontrado = true,
+                mensaje = "Se encontraron " + historiales.Count +
+                          " historial(es) clínico(s).",
+                paciente = new
+                {
+                    nombre = historiales.First().paciente,
+                    ci = historiales.First().ci
+                },
+                historiales
+            });
+        }
+
         // DETALLES
+        [HttpGet]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
                 return NotFound();
 
             var historial = await _context.HistorialClinico
+                .AsNoTracking()
                 .Include(h => h.IdPacienteNavigation)
                 .Include(h => h.IdCitaNavigation)
                     .ThenInclude(c => c!.IdDoctorNavigation)
+                        .ThenInclude(d => d.IdEspecialidadNavigation)
                 .FirstOrDefaultAsync(h => h.Id == id);
 
             if (historial == null)
@@ -166,14 +264,13 @@ namespace WebCarsal.Controllers
                             FechaAtencion = DateTime.Now,
                             Diagnostico = modelo.Diagnostico.Trim(),
                             Tratamiento = modelo.Tratamiento.Trim(),
-                            Observaciones = modelo.Observaciones?.Trim(),
+                            Observaciones = modelo.Observaciones?.Trim()
                         };
 
                         cita.Estado = "Atendida";
 
                         _context.HistorialClinico.Add(historial);
 
-                        // Ambos cambios se guardan en una misma operación.
                         await _context.SaveChangesAsync();
 
                         TempData["Mensaje"] =
@@ -233,7 +330,7 @@ namespace WebCarsal.Controllers
             if (historial == null)
                 return NotFound();
 
-            // No se modifica el paciente ni la cita asociada.
+            // No modificar el paciente ni la cita asociada
             historial.Diagnostico = modelo.Diagnostico.Trim();
             historial.Tratamiento = modelo.Tratamiento.Trim();
             historial.Observaciones = modelo.Observaciones?.Trim();
@@ -241,7 +338,8 @@ namespace WebCarsal.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Mensaje"] = "Historial clínico actualizado correctamente.";
+            TempData["Mensaje"] =
+                "Historial clínico actualizado correctamente.";
 
             return RedirectToAction(nameof(Index));
         }
