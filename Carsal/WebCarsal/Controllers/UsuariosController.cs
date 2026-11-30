@@ -1,6 +1,5 @@
 
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -12,12 +11,10 @@ namespace WebCarsal.Controllers
     public class UsuariosController : Controller
     {
         private readonly CarsalContext _context;
-        private readonly PasswordHasher<Usuario> _hasher;
 
         public UsuariosController(CarsalContext context)
         {
             _context = context;
-            _hasher = new PasswordHasher<Usuario>();
         }
 
         // LISTAR Y BUSCAR USUARIOS
@@ -105,8 +102,7 @@ namespace WebCarsal.Controllers
                 Estado = true
             };
 
-            usuario.ClaveHash = _hasher.HashPassword(
-                usuario, modelo.Clave!);
+            usuario.ClaveHash = Util.GenerarHash(modelo.Clave!);
 
             _context.Usuario.Add(usuario);
             await _context.SaveChangesAsync();
@@ -193,8 +189,7 @@ namespace WebCarsal.Controllers
             // Cambiar contraseña solo si se ingresó una nueva
             if (!string.IsNullOrWhiteSpace(modelo.Clave))
             {
-                usuario.ClaveHash = _hasher.HashPassword(
-                    usuario, modelo.Clave);
+                usuario.ClaveHash = Util.GenerarHash(modelo.Clave);
             }
 
             await _context.SaveChangesAsync();
