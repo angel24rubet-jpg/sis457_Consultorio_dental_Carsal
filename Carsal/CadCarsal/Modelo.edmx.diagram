@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="417ac01489d9481ea4543eeac56e5584" Name="Diagram1" ZoomLevel="66">
+      <Diagram DiagramId="417ac01489d9481ea4543eeac56e5584" Name="Diagram1" ZoomLevel="73">
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Cita" Width="1.5" PointX="5.25" PointY="18" IsExpanded="true" />
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.DetallePago" Width="1.5" PointX="9.75" PointY="21.125" IsExpanded="true" />
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Doctor" Width="1.5" PointX="5.25" PointY="12.25" IsExpanded="true" />
@@ -12,7 +12,7 @@
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.HistorialClinico" Width="1.5" PointX="7.5" PointY="18.125" IsExpanded="true" />
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Paciente" Width="1.5" PointX="3" PointY="22.75" IsExpanded="true" />
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Pago" Width="1.5" PointX="7.5" PointY="13.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Servicio" Width="1.5" PointX="3" PointY="27.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Servicio" Width="1.5" PointX="6.75" PointY="25.375" IsExpanded="true" />
         <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.Usuario" Width="1.5" PointX="0.75" PointY="12.875" IsExpanded="true" />
         <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_Cita_Doctor" ManuallyRouted="false" />
         <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_Cita_Paciente" ManuallyRouted="false" />
@@ -37,6 +37,10 @@
         <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_Pago_UsuarioRegistro" ManuallyRouted="false" />
         <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_Servicio_UsuarioModificacion" ManuallyRouted="false" />
         <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_Servicio_UsuarioRegistro" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="LabConsultorioDental_CarsalModel.HorarioDoctor" Width="1.5" PointX="10.5" PointY="13.5" />
+        <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_Doctor" />
+        <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioModificacion" />
+        <AssociationConnector Association="LabConsultorioDental_CarsalModel.fk_HorarioDoctor_UsuarioRegistro" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

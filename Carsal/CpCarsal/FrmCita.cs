@@ -309,6 +309,7 @@ namespace CpCarsal
 
             int idDoctor = Convert.ToInt32(cboDoctor.SelectedValue);
             DateTime fecha = dtpFecha.Value.Date;
+            var turnos = CitaCln.TurnosDelDia(idDoctor, fecha);
             IEnumerable resultado = CitaCln.HorariosOcupados(idDoctor, fecha) as IEnumerable;
             List<TimeSpan> horariosOcupados = new List<TimeSpan>();
 
@@ -335,6 +336,11 @@ namespace CpCarsal
                     TimeSpan turno = new TimeSpan(hora, minuto, 0);
                     DateTime fechaHora = fecha.Add(turno);
                     if (fechaHora <= DateTime.Now) continue;
+
+                    // Solo las horas dentro del horario del doctor
+                    if (!turnos.Any(t => turno >= TimeSpan.Parse(t.HoraInicio) &&
+                                         turno < TimeSpan.Parse(t.HoraFin)))
+                        continue;
 
                     string texto = fechaHora.ToString("HH:mm");
                     if (horariosOcupados.Any(h => h.Hours == turno.Hours && h.Minutes == turno.Minutes))
